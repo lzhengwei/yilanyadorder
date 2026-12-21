@@ -68,94 +68,69 @@ function updateCart(id, qty) {
 // ✅ 定義分組與分類（兩層）
 // 需求：顯示兩個主要群組：1. 娃娃 2. 佛光普皂，並保留子分類
 const groups = [
-    {
-    id: 'pendant',
-    name: '新春吊飾',
-    desc: '',
-    categories: [
-      { id: 8, name: "福馬系列", startId: 29, endId: 32 },
-      { id: 9, name: "招財貓系列", startId: 33, endId: 36 },
-      { id: 10, name: "鞭炮系列", startId: 37, endId: 39 },
-      { id: 11, name: "平安符", startId: 40, endId: 41 },
-      { id: 12, name: "手機吊飾", startId: 42, endId: 45 },
-    ]
-  },
-  {
-    id: 'doll',
-    name: '新春娃娃',
-    desc: '',
-    categories: [
-      { id: 1, name: "卡皮巴拉系列", startId: 9, endId: 15 },
-      { id: 2, name: "駿馬系列", startId: 1, endId: 8 },
-    ]
-  },
-  {
-    id: 'soap',
-    name: '佛光普皂',
-    desc: '香皂皆為手工製作，顏色可能略有差異。所有香皂皆已於佛前供氧加持。香皂僅適用於洗手，請勿用於臉部清潔。',
-    categories: [
-      { id: 3, name: "活力清新系", startId: 16, endId: 18, desc: '芳香: 葡萄柚、馬鞭草' },
-      { id: 4, name: "療癒花香系", startId: 19, endId: 21, desc: '芳香: 薰衣草、茶樹' },
-      { id: 5, name: "森林木質系", startId: 22, endId: 24, desc: '芳香: 檜木、檀香、雪松' },
-      // { id: 6, name: "放鬆安神系", startId: 25, endId: 27, desc: '芳香: 佛手柑、甜橙' },
-      { id: 7, name: "優惠組合", startId: 28, endId: 28, desc: '' },
-    ]
-  }
+{ id:'food', name:'手作', desc:'', categories:[
+  { id:1, name:'紫菜酥', startId:36, endId:41, desc:'六種口味,依個人喜好選購' },
+  { id:9, name:'手工餅乾', startId:42, endId:44 } ] },
+  { id:'sheep', name:'羊年系列', desc:'', categories:[
+    { id:2, name:'福羊娃娃', startId:3, endId:11 } ] },
+  { id:'keychain', name:'鑰匙圈', desc:'', categories:[
+    { id:3, name:'潮流玩具鑰匙圈', startId:12, endId:18 },
+    { id:4, name:'小熊維尼系列', startId:19, endId:21 } ] },
+  { id:'plush', name:'毛絨娃娃與小夜燈', desc:'', categories:[
+    { id:5, name:'小夜燈', startId:22, endId:22, desc:'USB 充電' },
+    { id:6, name:'絨毛娃娃', startId:23, endId:27, desc:'尺寸：13cm' } ] },
+  { id:'blocks', name:'積木', desc:'', categories:[
+    { id:7, name:'積木', startId:28, endId:35 } ] }
 ];
-
-// backwards-compatible flat list for other code that might expect `categories`
 const categories = groups.flatMap(g => g.categories);
 
-// ✅ 模擬 15 組商品資料（前端預覽模式）
-const localProducts = [
-  // { id: 1, name: "青梅竹馬", price: 150, stock: 20, image_url: [ "asset/doll/青梅竹馬.png"], desc: "尺寸:18cm" },
-  // { id: 2, name: "陶瓷馬",          price: 150,   stock: 12, image_url: "asset/doll/陶瓷馬.png", desc: "尺寸:18cm" },
-  // { id: 3, name: "流蘇白馬",        price: 280,   stock: 10, image_url: "asset/doll/流蘇白馬.png", desc: "尺寸:25cm" },
-  { id: 4, name: "金貂福馬",        price: 250,   stock: 10, image_url: "asset/doll/金貂福馬.png", desc: "尺寸:20cm" },
-  // { id: 5, name: "竹子小紅馬",      price: 120,   stock: 10, image_url: "asset/doll/竹子小紅馬.png", desc: "尺寸:12cm" },
-  // { id: 6, name: "白色獨角獸",      price: 200,   stock: 10, image_url: "asset/doll/白色獨角獸.png", desc: "尺寸:14cm" },
-  { id: 7, name: "粉色獨角獸",      price: 250,   stock: 10, image_url: "asset/doll/粉色獨角獸.png", desc: "尺寸:22cm" },
-  { id: 8, name: "馬上有錢掛件",    price: 120,   stock: 10, image_url: "asset/doll/馬上有錢掛件.png", desc: "吊飾" },
-  { id: 9, name: "長壽水豚",        price: 168,   stock: 10, image_url: "asset/doll/長壽水豚.png", desc: "尺寸:18cm" },
-  { id: 10, name: "大吉大利水豚",   price: 220,   stock: 10, image_url: ["asset/doll/大吉大利水豚.png", "asset/doll/大吉大利水豚_2.png"], desc: "尺寸:25cm" },
-  { id: 11, name: "發心水豚",       price: 220,   stock: 10, image_url: "asset/doll/發心水豚.png", desc: "尺寸:25cm" },
-  { id: 12, name: "夏威夷水豚",     price: 350,   stock: 10, image_url: "asset/doll/夏威夷水豚.png", desc: "尺寸:35cm" },
-  { id: 13, name: "游泳健將水豚",   price: 350,   stock: 10, image_url: "asset/doll/游泳健將水豚.png", desc: "尺寸:35cm" },
-  { id: 14, name: "粉系水豚",       price: 350,   stock: 10, image_url: "asset/doll/粉系水豚.png", desc: "尺寸:35cm" },
-  { id: 15, name: "牛油果水豚組合", price: 500,   stock: 10, image_url: "asset/doll/牛油果水豚組合.png", desc: "尺寸:35cm" },
-  { id: 16, name: "恭喜發財",       price: 50,    stock: 20, image_url: "asset/soap/活力清新系_恭喜發財.png"},
-  { id: 17, name: "招財進寶",       price: 50,    stock: 20, image_url: "asset/soap/活力清新系_招財進寶.png"},
-  { id: 18, name: "福字",           price: 50,    stock: 20, image_url: "asset/soap/活力清新系_福字.png"},
-  { id: 19, name: "吉祥",           price: 60,    stock: 10, image_url: "asset/soap/療癒花香系_吉祥.png"},
-  { id: 20, name: "如意",           price: 60,    stock: 10, image_url: "asset/soap/療癒花香系_如意.png"},
-  { id: 21, name: "太陽花",         price: 60,    stock: 10, image_url: "asset/soap/療癒花香系_花.png"},
-  { id: 22, name: "幸福",           price: 60,    stock: 10, image_url: "asset/soap/森林木質系_幸福.png"},
-  { id: 23, name: "快樂",           price: 60,    stock: 10, image_url: "asset/soap/森林木質系_快樂.png"},
-  // { id: 24, name: "平安",           price: 60,    stock: 10, image_url: "asset/soap/森林木質系_平安竹.png"},
-  { id: 25, name: "元寶",           price: 100,   stock: 10, image_url: "asset/soap/放鬆安神系_元寶.png"},
-  { id: 26, name: "福氣馬",         price: 100,   stock: 10, image_url: "asset/soap/放鬆安神系_福氣馬.png"},
-  { id: 27, name: "馬到成功",       price: 100,   stock: 10, image_url: "asset/soap/放鬆安神系_馬到成功.png"},
-  { id: 28, name: "優惠組合",       price: 300,   stock: 10, image_url: "asset/soap/優惠組合.png"
-    , desc: "元寶、馬到成功、如意、幸福優惠組合"
-   },
-  { id: 29, name: "福馬系列-發財", price: 50, stock: 20, image_url: "asset/pendant/福馬系列-發財.png"},
-  { id: 30, name: "福馬系列-馬上有錢", price: 50, stock: 20, image_url: "asset/pendant/福馬系列-馬上有錢.png"},
-  { id: 31, name: "福馬系列-馬上平安", price: 50, stock: 20, image_url: "asset/pendant/福馬系列-馬上平安.png"},
-  { id: 32, name: "福馬系列-開運(福)", price: 50, stock: 20, image_url: "asset/pendant/福馬系列-開運(福).png"},
-  { id: 33, name: "招財貓系列-開運", price: 50, stock: 10, image_url: "asset/pendant/招財貓系列-開運.png"},
-  { id: 34, name: "招財貓系列-結緣", price: 50, stock: 10, image_url: "asset/pendant/招財貓系列-結緣.png"},
-  { id: 35, name: "招財貓系列-健康", price: 50, stock: 10, image_url: "asset/pendant/招財貓系列-健康.png"},
-  { id: 36, name: "招財貓系列-平安", price: 50, stock: 11, image_url: "asset/pendant/招財貓系列-平安.png"},
-  { id: 37, name: "鞭炮系列-財源滾滾", price: 50, stock: 25, image_url: "asset/pendant/鞭炮系列-財源滾滾.png"},
-  { id: 38, name: "鞭炮系列-大吉", price: 50, stock: 23, image_url: "asset/pendant/鞭炮系列-大吉.png"},
-  { id: 39, name: "鞭炮系列-平安", price: 50, stock: 28, image_url: "asset/pendant/鞭炮系列-平安.png"},
-  { id: 40, name: "諸事皆宜", price: 50, stock: 26, image_url: "asset/pendant/諸事皆宜.png"},
-  { id: 41, name: "平安喜樂", price: 50, stock: 25, image_url: "asset/pendant/平安喜樂.png"},
-  { id: 42, name: "藍繩平安藍色馬", price: 150, stock: 23, image_url: "asset/pendant_2/藍繩平安藍色馬.png"},
-  { id: 43, name: "綠繩平安綠色馬", price: 150, stock: 28, image_url: "asset/pendant_2/綠繩平安綠色馬.png"},
-  { id: 44, name: "綠繩暴富棕色馬", price: 150, stock: 26, image_url: "asset/pendant_2/綠繩暴富棕色馬.png"},
-  { id: 45, name: "粉繩福運紫色馬", price: 150, stock: 25, image_url: "asset/pendant_2/粉繩福運紫色馬.png"}
+// 格式：[id, 名稱, 價格, 圖片資料夾/檔名, 說明]
+const rows = [
+  [3,'鎏金彎角福羊 25cm',299,'sheep/羊年系列_鎏金彎角福羊.jpg','尺寸:25cm'],
+  [4,'圍巾福字羊 25cm',299,'sheep/羊年系列_圍巾福字羊.jpg','尺寸:25cm'],
+  [5,'錦繡雅吉羊 25cm(藍)',350,'sheep/羊年系列_錦繡雅吉羊_藍.jpg','尺寸:25cm'],
+  [6,'錦繡雅吉羊 25cm(橘)',350,'sheep/羊年系列_錦繡雅吉羊_橘.jpg','尺寸:25cm'],
+  [7,'錦繡雅吉羊 25cm(紅)',350,'sheep/羊年系列_錦繡雅吉羊_紅.jpg','尺寸:25cm'],
+  [8,'錦繡雅吉羊 20cm(藍)',320,'sheep/羊年系列_錦繡雅吉羊_藍.jpg','尺寸:20cm'],
+  [9,'錦繡雅吉羊 20cm(橘)',320,'sheep/羊年系列_錦繡雅吉羊_橘.jpg','尺寸:20cm'],
+  [10,'錦繡雅吉羊 20cm(紅)',320,'sheep/羊年系列_錦繡雅吉羊_紅.jpg','尺寸:20cm'],
+  [11,'紅色羊羊得億 30cm',399,'sheep/羊年系列_紅色羊羊得億.jpeg','尺寸:30cm'],
+  [12,'胡迪鑰匙圈',100,'keychain/潮流玩具公仔_胡迪.jpeg','編織款'],
+  [13,'蛋頭先生鑰匙圈',100,'keychain/潮流玩具公仔_蛋頭先生.jpeg','編織款'],
+  [14,'巴斯光年鑰匙圈',100,'keychain/潮流玩具公仔_巴斯光年.jpeg',''],
+  [15,'翠絲鑰匙圈',100,'keychain/潮流玩具公仔_翠絲.jpeg',''],
+  [16,'三眼怪鑰匙圈',100,'keychain/潮流玩具公仔_三眼怪.jpeg','編織款'],
+  [17,'草莓熊鑰匙圈',100,'keychain/潮流玩具公仔_草莓熊.jpeg','編織款'],
+  [18,'草莓小熊鑰匙圈',100,'keychain/潮流玩具公仔_草莓小熊.jpeg','編織款'],
+  [19,'小熊維尼吐司鑰匙圈',100,'keychain/潮流玩具公仔_小熊維尼吐司鑰匙圈.jpeg','Food 維尼系列'],
+  [20,'小熊維尼奶茶鑰匙圈',100,'keychain/潮流玩具公仔_小熊維尼奶茶鑰匙圈.jpeg','Food 維尼系列'],
+  [21,'小熊維尼漢堡鑰匙圈',100,'keychain/潮流玩具公仔_小熊維尼漢堡鑰匙圈.jpeg','Food 維尼系列'],
+  [22,'綿羊小夜燈',150,'plush/綿羊小夜燈.jpeg','USB 充電'],
+  [23,'毛怪(蘇利文)',150,'plush/小絨毛娃娃_毛怪.jpeg','尺寸:13cm'],
+  [24,'派大星',150,'plush/小絨毛娃娃_派大星.jpeg','尺寸:13cm'],
+  [25,'海綿寶寶',150,'plush/小絨毛娃娃_海綿寶寶.jpeg','尺寸:13cm'],
+  [26,'史迪奇(粉)',150,'plush/小絨毛娃娃_史迪奇_粉.jpeg','尺寸:13cm'],
+  [27,'史迪奇(藍)',150,'plush/小絨毛娃娃_史迪奇_藍.jpeg','尺寸:13cm'],
+  [28,'美樂蒂積木',100,'blocks/積木_美樂蒂積木.jpeg','406 粒'],
+  [29,'大耳狗積木',100,'blocks/積木_大耳狗.jpeg','452 粒'],
+  [30,'布丁狗積木',100,'blocks/積木_布丁狗積木.jpeg','446 粒'],
+  [31,'小小兵公仔鑰匙扣盲盒',50,'blocks/積木_小小兵公仔鑰匙扣盲盒.jpeg','72 個'],
+  [32,'小小兵街景積木 4 合 1',168,'blocks/積木_小小兵街景積木.jpeg',''],
+  [33,'小沙彌積木',99,'blocks/積木_小沙彌積木.jpeg','263 粒'],
+  [34,'觀世音積木 No.6071',149,'blocks/積木_觀世音積木.jpeg','691 粒'],
+  [35,'如來佛積木 No.6072',149,'blocks/積木_如來佛積木.jpeg','589 粒'],
+  [36,'紫菜酥(椒鹽)',180,'food/紫菜酥.png','椒鹽口味'],
+  [37,'紫菜酥(芥末)',180,'food/紫菜酥.png','芥末口味'],
+  [38,'紫菜酥(香辣)',180,'food/紫菜酥.png','香辣口味'],
+  [39,'紫菜酥(孜然)',220,'food/紫菜酥.png','孜然口味'],
+  [40,'紫菜酥(梅子)',220,'food/紫菜酥.png','梅子口味'],
+  [41,'紫菜酥(七味)',220,'food/紫菜酥.png','七味口味'],
+  [42,'原味麥片餅乾',120,'food/原味麥片餅乾.png',''],
+  [43,'巧克力燕麥餅乾',150,'food/巧克力燕麥餅乾.png',''],
+  [44,'杏仁堅果瓦片',220,'food/杏仁堅果瓦片.png','']
 ];
+const localProducts = rows.map(([id,name,price,img,desc]) =>
+  ({ id, name, price, stock: 10, image_url: 'asset/' + img, desc }));
 
 
 // ✅ 建立浮動視窗 (Modal)

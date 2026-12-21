@@ -1,533 +1,131 @@
-/* === 全域 === */
-body {
-  font-family: 'Noto Sans TC', sans-serif;
-  margin: 0;
-  padding: 1rem;
-  background: #faebeb;
-  color: #444;
-  letter-spacing: 0.3px;
-}
+/* 宜蘭佛光青年分團 2026 新春義賣 — 視覺改版
+   色彩取自 logo 的蓮花紅;背景為羊毛白;頁首背景為淡淡的青海波紋 */
+:root{--red:#a71d20;--red-d:#84151a;--ink:#2a1a1a;--muted:#7a6766;--wool:#f8f1ef;--card:#fff;--line:#ead9d6;--gold:#c79a3b;--r:14px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;padding:0 0 96px;background:var(--wool);color:var(--ink);font:400 16px/1.7 'Noto Sans TC',system-ui,sans-serif}
+h1,h2,h3{font-family:'Noto Serif TC',serif;line-height:1.3}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;background:var(--red);color:#fff;border:0;border-radius:10px;padding:.6rem 1.1rem;font-weight:700;cursor:pointer}
+button:hover:not(:disabled){background:var(--red-d)}
+button:disabled{background:#d9cfcd;color:#fff;cursor:not-allowed}
+input,select,textarea{font:inherit}
 
-/* === 頁首 === */
-.header {
-  display: flex;
-  align-items: center;
-  padding: 1.2rem;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-} */
-.header {
-  display: flex;
-  align-items: center;
-  padding: 1rem;
-  background: #fff;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
+/* 頁首 */
+.header{position:relative;overflow:hidden;display:flex;gap:20px;align-items:center;padding:28px max(20px,calc((100% - 1040px)/2));color:#fff;border-bottom:4px solid var(--gold);background-color:var(--red);background-image:linear-gradient(90deg,var(--red) 30%,rgba(167,29,32,0) 85%),radial-gradient(circle at 50% 100%,transparent 0 10px,rgba(255,255,255,.09) 10px 11.5px,transparent 11.5px 18px,rgba(255,255,255,.09) 18px 19.5px,transparent 19.5px 26px,rgba(255,255,255,.09) 26px 27.5px,transparent 27.5px),radial-gradient(circle at 50% 100%,transparent 0 10px,rgba(255,255,255,.09) 10px 11.5px,transparent 11.5px 18px,rgba(255,255,255,.09) 18px 19.5px,transparent 19.5px 26px,rgba(255,255,255,.09) 26px 27.5px,transparent 27.5px);background-size:100% 100%,56px 28px,56px 28px;background-position:0 0,0 0,28px 14px}
+.logo{width:96px;height:96px;flex:none;object-fit:contain;background:#fff;border-radius:18px;padding:6px}
+.header-main{display:block;position:relative;z-index:1}
+.header-main h1{margin:0 0 10px;font-size:clamp(24px,4.2vw,38px);font-weight:900;letter-spacing:.04em}
+.header-subtitle{max-width:40em;font-size:15px;line-height:1.9;white-space:pre-line;color:#ffe9e6}
+.promo-badge{display:inline-block;margin-top:10px;background:var(--gold);color:var(--ink);padding:2px 14px;border-radius:999px;font-weight:700}
+@media (max-width:720px){.header{flex-direction:column;align-items:flex-start;padding:20px}.logo{width:72px;height:72px}.header-subtitle{font-size:14px}}
 
-.logo {
-  width: 60px;
-  margin-right: 1rem;
-}
+/* 分類導覽 */
+.category-links{position:sticky;top:0;z-index:50;display:flex;gap:24px;overflow-x:auto;white-space:nowrap;padding:10px max(20px,calc((100% - 1040px)/2));background:var(--card);border-bottom:1px solid var(--line)}
+.group-links{display:flex;align-items:center;gap:8px;flex:none}
+.group-links .group-title{margin:0;font:700 15px 'Noto Serif TC',serif;color:var(--red)}
+.sub-links{display:flex;gap:6px}
+.category-link{padding:4px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px}
+.category-link:hover{border-color:var(--red);color:var(--red)}
 
-/* Header layout wrapper to place badge */
-.header-main {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  justify-content: space-between;
-}
+/* 商品區 */
+#product-list{max-width:1040px;margin:0 auto;padding:8px 20px}
+#product-list .group-title{margin:48px 0 4px;padding-bottom:8px;font-size:30px;font-weight:900;border-bottom:2px solid var(--red)}
+.group-desc,.category-desc{margin:6px 0;color:var(--muted);font-size:14px}
+.category-title{margin:28px 0 12px;font-size:20px}
+.category-container{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.product{position:relative;width:auto;display:flex;flex-direction:column;gap:2px;padding:10px 10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);cursor:pointer}
+.product:hover{border-color:var(--red)}
+.product-image-wrapper{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--wool)}
+.product img,.product-image-wrapper img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.prev-btn,.next-btn{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;padding:0;border-radius:50%;background:#2a1a1acc;font-size:13px}
+.prev-btn{left:6px}.next-btn{right:6px}
+.product h3{margin:8px 0 0;font-size:16px;font-weight:700}
+.product .price{display:flex;gap:8px;align-items:baseline;margin:0;font:900 18px 'Noto Serif TC',serif;color:var(--red)}
+.orig{color:#999;text-decoration:line-through;font-weight:400;font-size:14px}
+.discount-price{color:var(--red);font-weight:900}
+.sale-badge{position:absolute;top:16px;left:16px;z-index:2;background:var(--gold);color:var(--ink);padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.stock{margin:0;font-size:13px;color:var(--muted)}
+.card-desc{margin:0;min-height:1.4em;font-size:13px;color:var(--muted)}
+.quantity-selector{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}
+.quantity-selector button{width:32px;height:32px;padding:0;background:var(--wool);color:var(--ink);border:1px solid var(--line)}
+.quantity-selector button:hover:not(:disabled){background:var(--line)}
+.quantity-selector input{width:52px;height:32px;text-align:center;border:1px solid var(--line);border-radius:8px;background:#fff}
+.add-to-cart{width:100%}
 
-/* Header subtitle: smaller, slightly offset and responsive */
-.header-main h1 { margin: 0; font-size: 1.35rem; line-height: 1.15; }
-.header-subtitle {
-  font-size: 0.7rem;          /* make subtitle smaller */
-  color: #666;               /* slightly muted color */
-  max-width: 55%;            /* avoid spanning the whole header */
-  line-height: 1.4;          /* comfortable reading spacing */
-  margin-top: 0.15rem;       /* put it closer to the title */
-  transform: translateY(2px);/* tiny downward nudge for balance */
-}
+/* 浮動按鈕 */
+.floating-buttons{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.float-btn{position:relative;display:inline-block;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;color:#fff;text-decoration:none;background:var(--ink);border:0;box-shadow:0 2px 8px #0003}
+.float-btn:hover{background:#000}
+.cart-btn{background:var(--red)}.cart-btn:hover{background:var(--red-d)}
+.cart-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none}
 
-/* On small screens stack header content vertically for readability */
-@media (max-width: 720px) {
-  .header-main {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  .header-subtitle {
-    max-width: 100%;
-    font-size: 0.85rem;
-    margin-top: 0.3rem;
-  }
-  .promo-badge { align-self: flex-end; margin-top: 0.2rem; }
-}
+/* 浮窗 */
+.modal{display:none;position:fixed;inset:0;z-index:2000;background:#000a;overflow-y:auto}
+.modal-content{position:relative;width:min(92%,420px);margin:10vh auto;padding:24px;background:#fff;border-radius:18px;text-align:center}
+.modal-content input{width:100%;padding:10px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px}
+.modal .close{position:absolute;right:14px;top:8px;font-size:26px;cursor:pointer;color:var(--muted)}
+#product-modal .modal-content{width:min(92vw,400px);height:auto;max-width:none;max-height:90vh;margin:0}
+#product-modal .modal-content h2{margin:12px 0 4px;font-size:22px}
+#product-modal .modal-content #modal-desc{font-size:14px;color:var(--muted)}
+#product-modal .modal-close{background:var(--ink)!important;font-size:14px!important;padding:6px 10px!important}
+.modal-image-wrapper{position:relative}
+.modal-image-wrapper img{width:100%;border-radius:12px}
+.order-result-card{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;text-align:left;background:var(--wool)}
+.order-result-card h4,.order-result-card h3{margin:4px 0}
+.revert-order-btn{background:#c0392b!important}
+.contact-modal{display:none;justify-content:center;align-items:center;padding:16px}
+.contact-modal-content{position:relative;width:100%;max-width:420px;max-height:92vh;overflow-y:auto;padding:24px;background:#fff;border-radius:18px;text-align:left}
+.contact-close{position:absolute;right:12px;top:12px;padding:4px 10px}
+.contact-title{margin:0 0 12px;font-size:20px}
+.contact-info{margin-bottom:16px;padding:12px 14px;background:var(--wool);border-radius:12px;font-size:15px}
+.contact-info p{margin:2px 0}
+.contact-form label{display:block;margin:8px 0 2px;font-size:14px;font-weight:700}
+.contact-form input,.contact-form textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.contact-form textarea{height:100px;resize:none}
+.contact-send-btn{width:100%;margin-top:10px}
 
-/* 顯示在頁首的醒目促銷徽章 */
-.promo-badge {
-  background: linear-gradient(90deg, #ff5f6d, #ffc371);
-  color: #fff;
-  padding: .6rem .9rem;
-  border-radius: 999px;
-  font-weight: 900;
-  box-shadow: 0 6px 18px rgba(255,95,109,0.18), inset 0 -4px 8px rgba(0,0,0,0.08);
-  transform: translateY(-2px);
-  animation: pulse 2.2s infinite ease-in-out;
-  border: 2px solid rgba(255,255,255,0.25);
-  font-size: 0.95rem;
-}
+/* 購物車頁 */
+.cart-header,#cart,.cart-total,#message,h3,.buyer-form,.keepbuy-btn{max-width:720px;margin-left:auto;margin-right:auto}
+.cart-header{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 0}
+.cart-header h2{margin:0}
+.clear-btn{background:var(--wool);color:var(--red);border:1px solid var(--red)}
+.clear-btn:hover:not(:disabled){background:var(--red);color:#fff}
+.cart-container{display:flex;flex-direction:column;gap:12px;padding:16px 20px}
+.cart-item{position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.cart-item img{width:80px;height:80px;object-fit:cover;border-radius:10px}
+.cart-info{flex:1}.cart-info h4{margin:0 0 4px}.cart-info p,.cart-price p{margin:0}
+.cart-price{text-align:right;font-size:14px}
+.delete-btn{position:absolute;top:2px;right:4px;padding:2px 6px;background:none;color:var(--muted);font-size:16px}
+.delete-btn:hover:not(:disabled){background:none;color:var(--red)}
+.cart-total{padding:0 20px;text-align:right;font:900 22px 'Noto Serif TC',serif;color:var(--red)}
+.message{display:none;margin:12px auto;padding:10px 14px;border-radius:10px;background:#fff4d6;border:1px solid var(--gold)}
+h3{padding:0 20px;margin-top:28px}
+.buyer-form{margin-top:8px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.form-group>label:first-child{font-weight:700}
+.form-group input[type=text],.form-group input[type=number],.form-group select{padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.checkout-btn{width:100%;padding:12px;font-size:17px}
+.keepbuy-btn{display:block;margin-top:16px;background:var(--wool);color:var(--red);border:1px solid var(--red)}
+.keepbuy-btn:hover:not(:disabled){background:var(--red);color:#fff}
 
-@keyframes pulse {
-  0% { transform: translateY(-2px) scale(1); }
-  60% { transform: translateY(-2px) scale(1.04); }
-  100% { transform: translateY(-2px) scale(1); }
-}
+/* 訂單明細浮窗 */
+#order-summary{position:fixed;inset:0;z-index:2500}
+.summary-overlay{position:fixed;inset:0;overflow-y:auto;padding:40px 0;background:#000a}
+.summary-box{width:92%;max-width:420px;margin:0 auto;padding:18px;background:#fff;border-radius:var(--r)}
+.summary-item{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)}
+.summary-actions{display:flex;gap:10px;margin-top:12px}
+.summary-actions button{flex:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
-/* === 分類快速連結（頂部）=== */
-.category-links {
-  display: flex;
-  gap: 8px;
-  padding: 0.5rem;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-  position: sticky;
-  top: 0;
-  z-index: 900;
-  overflow-x: auto;
-  white-space: nowrap;
-  margin: 0.75rem 0;
-  border-radius: 8px;
-}
-
-.category-link {
-  display: inline-block;
-  padding: 0.45rem 0.9rem;
-  background: #ffd8dd;
-  color: #c83b58;
-  text-decoration: none;
-  border-radius: 999px;
-  font-weight: 600;
-  border: 1px solid transparent;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
-}
-
-.category-link:hover {
-  background: #ffd6e0;
-  border-color: #ff9fb3;
-  transform: translateY(-1px);
-}
-
-.category-link:focus {
-  outline: 2px solid #ffd6e0;
-  outline-offset: 2px;
-}
-
-/* ============================
-   === ⭐ 商品分類排版重構 ⭐ ===
-   ============================ */
-
-#product-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  margin-top: 1rem;
-}
-
-.group-title {
-  /* reduce bottom spacing so category-title sits closer */
-  margin: 8px 0 6px;
-  color: #580000;
-  font-weight: bold;
-  padding-left: 1px;
-}
-
-.category-title {
-  font-size: 1.5rem;
-  /* reduce top spacing so it sits closer to group-title */
-  margin: 4px 0 12px;
-  font-weight: bold;
-  padding-left: 5px;
-}
-
-/* tighten layout specifically when a category title immediately follows a group title */
-.group-title + .category-title {
-  margin-top: 4px; /* explicit small gap when adjacent */
-}
-
-.category-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.product {
-  background: #ffffff;
-  padding: 1.2rem;
-  border-radius: 14px;
-  border: 1px solid #eee;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-  width: 230px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.product:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-}
-
-.product img {
-  width: 100%;
-  border-radius: 8px;
-}
-
-/* 商品卡片上的促銷徽章 */
-.product .sale-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background: linear-gradient(90deg,#ff4d6d,#ffbe33);
-  color: #fff;
-  padding: 0.35rem 0.6rem;
-  font-weight: 800;
-  border-radius: 999px;
-  font-size: 0.9rem;
-  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
-}
-
-/* 在 product 卡片上定位相對容器 */
-.product { position: relative; }
-
-/* 價格顯示：原價刪除線 + 折扣價醒目 */
-.product .price { margin: .35rem 0; display: flex; gap: .5rem; align-items: baseline; }
-.product .price .orig { color: #888; text-decoration: line-through; font-size: 0.95rem; }
-.product .price .discount-price { color: #c81b3b; font-weight: 800; font-size: 1.05rem; background: linear-gradient(90deg,#fff2f3,#ffecec); padding: .1rem .45rem; border-radius: 6px; }
-
-/* Modal 中價格也顯示折扣價 */
-.modal-content #modal-price .orig { text-decoration: line-through; color: #888; margin-right: .6rem; }
-.modal-content #modal-price .discount-price { color: #c81b3b; font-weight: 900; }
-
-.quantity-selector {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.5rem 0;
-}
-
-.quantity-selector input {
-  width: 50px;
-  text-align: center;
-}
-
-button {
-  background: #ff8fa3;
-  color: white;
-  border: none;
-  padding: 0.55rem 1.1rem;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: background 0.2s ease;
-}
-button:hover:not(:disabled) {
-  background: #ff7a92;
-}
-button:disabled {
-  background: #ddd;
-  cursor: not-allowed;
-}
-button:disabled {
-  background: #ccc;
-  cursor: not-allowed;
-}
-
-/* === 購買者表單 === */
-.buyer-form {
-  background: #ffffff;
-  padding: 1.8rem;
-  border-radius: 14px;
-  border: 1px solid #eee;
-  box-shadow: 0 1px 6px rgba(0,0,0,0.06);
-  max-width: 440px;
-  margin: 2rem auto;
-  text-align: left;
-}
-
-.buyer-form h3 {
-  text-align: center;
-  margin-bottom: 1rem;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 1rem;
-}
-
-.form-group input {
-  padding: 0.6rem;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-}
-
-/* === 訂單明細浮窗 === */
-#order-summary {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 2000;
-}
-
-.summary-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.45);
-  overflow-y: auto;     /* ⭐ scroll 在這 */
-  padding: 40px 0;
-}
-
-.summary-box {
-  position: relative;
-  width: 92%;
-  max-width: 420px;
-  margin: 0 auto;
-  background: #fff;
-  border-radius: 14px;
-  padding: 16px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.2);
-}
-
-.summary-actions {
-  display: flex;
-  gap: 10px;
-}
-.summary-actions button {
-  flex: 1;
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: .95rem;
-}
-
-/* === 浮動按鈕 === */
-.floating-buttons {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  /* display: flex; */
-  flex-direction: column;
-  gap: 10px;
-  z-index: 1000;
-}
-
-.float-btn {
-  background: #e74c3c;
-  color: white;
-  border-radius: 50px;
-  padding: 12px 18px;
-  font-size: 12px;
-  text-decoration: none;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
-}
-
-.float-btn:hover{
-  background: #ff7a92;
-}
-.search-btn { background: #2ecc71; }
-
-.contact-btn { background: #367eeb; }
-
-.modal {
-  display: none;
-  position: fixed;
-  z-index: 2000;
-  left: 0; top: 0;
-  width: 100%; height: 100%;
-  background: rgba(0,0,0,0.6);
-}
-
-.modal-content {
-  background: #fff;
-  border-radius: 12px;
-  padding: 20px;
-  max-width: 400px;
-  width: 85%;
-  margin: 10% auto;
-  text-align: center;
-  position: relative;
-}
-
-.modal-content input {
-  width: 80%;
-  padding: 8px;
-  margin-bottom: 10px;
-}
-
-.product-image-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.product-image-wrapper img {
-  width: 100%;
-  border-radius: 10px;
-}
-.prev-btn, .next-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(0,0,0,0.4);
-  color: #fff;
-  border: none;
-  font-size: 0.8rem;
-  padding: 0.3rem 0.6rem;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.prev-btn { left: 10px; }
-.next-btn { right: 10px; }
-
-.card-desc {
-  font-size: 0.8rem;
-}
-
-/* ===== 聯繫我們 Modal 美化 ===== */
-
-.contact-modal {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  display: none;
-  background: rgba(0, 0, 0, 0.55);
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-  padding: 1rem;
-  text-align: center;
-}
-
-.contact-modal-content {
-  background: #ffffff;
-  width: 100%;
-  max-width: 420px;
-  border-radius: 18px;
-  padding: 1.8rem;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-  position: relative;
-  animation: fadeInUp 0.25s ease;
-}
-
-/* 顯示動畫 */
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* 關閉按鈕 */
-.contact-close {
-  position: absolute;
-  right: 14px;
-  top: 14px;
-  background: #ff8fa3;
-  border: none;
-  color: white;
-  padding: 0.35rem 0.65rem;
-  font-size: 0.9rem;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: 0.2s;
-}
-.contact-close:hover {
-  background: #ff6d8a;
-}
-
-.contact-title {
-  text-align: center;
-  font-size: 0.9rem;
-  margin-bottom: 1rem;
-}
-
-/* 聯絡方式區塊 */
-.contact-info {
-  background: #f8f8f8;
-  padding: 1rem;
-  border-radius: 12px;
-  margin-bottom: 1.2rem;
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
-/* 表單 */
-.contact-form label {
-  font-weight: 600;
-  margin: 0.4rem 0 0.2rem;
-  display: block;
-  font-size: 0.9rem;
-  text-align: left;
-}
-
-.contact-form input,
-.contact-form textarea {
-  width: 100%;
-  border: 1px solid #ddd;
-  padding: 0.7rem;
-  margin-bottom: 0.6rem;
-  border-radius: 10px;
-  font-size: 0.8rem;
-  outline: none;
-  transition: border 0.2s;
-  background: #fafafa;
-}
-
-.contact-form input:focus,
-.contact-form textarea:focus {
-  border-color: #ff8fa3;
-  background: #fff;
-}
-
-.contact-form textarea {
-  height: 100px;
-  resize: none;
-}
-
-/* 按鈕 */
-.contact-send-btn {
-  width: 100%;
-  background: #ff8fa3;
-  color: white;
-  border: none;
-  padding: 0.75rem;
-  font-size: 1rem;
-  font-weight: bold;
-  border-radius: 12px;
-  cursor: pointer;
-  margin-top: 0.5rem;
-  transition: 0.2s;
-}
-
-.contact-send-btn:hover {
-  background: #ff6d8a;
-}
-
-/* 🛒 購物車紅點 */
-.cart-badge {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  background: #f36e6e; /* 紅色 */
-  color: white;
-  font-size: 0.75rem;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-  box-shadow: 0 0 4px rgba(0,0,0,0.2);
-  pointer-events: none;
+/* 手機:浮動按鈕改為底部固定工具列 */
+@media (max-width:720px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .floating-buttons{left:0;right:0;bottom:0;flex-direction:row;gap:0;align-items:stretch;padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px #0002}
+  .float-btn{flex:1;display:flex;align-items:center;justify-content:center;border-radius:0;box-shadow:none;background:#fff;color:var(--ink);padding:14px 4px;font-size:13px;text-align:center;line-height:1.3}
+  .float-btn+.float-btn{border-left:1px solid var(--line)}
+  .float-btn:hover{background:var(--wool)}
+  .cart-btn,.cart-btn:hover{background:var(--red);color:#fff}
+  .cart-btn:hover{background:var(--red-d)}
+  .cart-badge{top:6px;right:8px}
 }

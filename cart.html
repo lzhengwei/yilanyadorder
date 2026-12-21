@@ -4,138 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>購物車</title>
+  <meta name="theme-color" content="#a71d20">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
   <link rel="stylesheet" href="style.css">
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f7f7f7;
-      padding: 1rem;
-    }
-
-    .cart-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .cart-container {
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .cart-item {
-      position: relative; /* 讓叉叉能定位在右上角 */
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #fff;
-      border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-      padding: 0.75rem 1rem;
-    }
-
-    .cart-item img {
-      width: 80px;
-      height: 80px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-right: 1rem;
-    }
-
-    .cart-info {
-      flex: 1;
-      text-align: left;
-    }
-
-    .cart-info h4 {
-      margin: 0 0 0.3rem;
-      font-size: 1rem;
-    }
-
-    .cart-total {
-      text-align: right;
-      font-weight: bold;
-      margin-top: 1rem;
-      font-size: 1.2rem;
-    }
-
-    button.checkout-btn {
-      background-color: #27ae60;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 0.6rem 1.2rem;
-      cursor: pointer;
-      margin-top: 1rem;
-    }
-    button.checkout-btn:hover {
-      background-color: #1e874b;
-    }
-
-    button.keepbuy-btn:hover {
-      background-color: #871e4a;
-    }
-
-    button.keepbuy-btn {
-      background-color: #ae276a;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 0.6rem 1.2rem;
-      cursor: pointer;
-      margin-top: 1rem;
-    }
-    
-    button.keepbuy-btn:hover {
-      background-color: #871e4a;
-    }
-
-    /* 右上角叉叉樣式 */
-    .delete-btn {
-      position: absolute;
-      top: -2px;
-      right: -2px;
-      background: transparent;
-      border: none;
-      font-size: 1.2rem;
-      color: #e74c3c;
-      cursor: pointer;
-    }
-
-    .delete-btn:hover {
-      color: #c0392b;
-    }
-
-    .clear-btn {
-      background-color: #e67e22;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 0.4rem 0.8rem;
-      cursor: pointer;
-    }
-
-    .clear-btn:hover {
-      background-color: #d35400;
-    }
-
-    button.checkout-btn:hover {
-      background-color: #1e874b;
-    }
-
-    .message {
-      margin-top: 1rem;
-      padding: 0.6rem;
-      border-radius: 6px;
-      background-color: #f1c40f;
-      color: #333;
-      display: none;
-    }
-    /* 折扣標示（原價 / 折扣價） */
-    .orig { color: #888; text-decoration: line-through; margin-right: 0.5rem; }
-    .discount-price { color: #c81b3b; font-weight: 800; }
-  </style>
 </head>
 <body>
   <div class="cart-header">
@@ -161,19 +32,6 @@
   <div class="form-group">
     <label for="buyer-line">Line ID</label>
     <input type="text" id="buyer-line" placeholder="請輸入您的 Line ID" required>
-  </div>
-  
-  <!-- 🔹加購肥皂盒選項 -->
-  <div class="form-group">
-    <label>是否加購佛光普皂禮盒(20元/個，可裝3~4個肥皂)</label><br>
-    <label><input type="radio" name="add-soapbox" value="yes"> 是</label>
-    <label><input type="radio" name="add-soapbox" value="no" checked> 否</label>
-  </div>
-
-  <!-- 🔹加購肥皂盒數量欄位（預設隱藏） -->
-  <div id="soapbox-qty-group" class="form-group" style="display:none;">
-    <label for="soapbox-qty">佛光普皂禮盒數量</label>
-    <input type="number" id="soapbox-qty" min="1" value="1" placeholder="請輸入加購數量">
   </div>
 
   <!-- 🔹取貨方式 -->
@@ -351,7 +209,7 @@
     function checkSoapboxEligibility() {
       const cart = JSON.parse(localStorage.getItem("cart") || "[]");
       // 檢查是否有商品 id 16~28
-      return cart.some(item => item.id >= 16 && item.id <= 28);
+      return false; // 2026 無肥皂加購
     }
 
   </script>
