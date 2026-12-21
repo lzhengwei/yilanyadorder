@@ -38,13 +38,15 @@
   <div class="form-group">
     <label>取貨方式</label><br>
     <label><input type="radio" name="delivery" value="pickup" checked> 現場取貨</label>
+    <label><input type="radio" name="delivery" value="shipping"> 郵寄</label>
   </div>
 
   <!-- 🔹現場取貨選項 -->
   <div id="pickup-options" class="form-group">
     <label for="pickup-time">選擇取貨時間</label>
     <select id="pickup-time">
-      <option value="0207">2/7 別院大掃除 09:00~12:00</option>
+      <option value="0207">1/10 別院臘八粥活動 09:00~16:00</option>
+      <option value="0207">1/30 別院大掃除 09:00~12:00</option>
     </select>
     <span style="font-size: smaller;">
       取貨地點：蘭陽別院二樓青年團辦公室(取貨同時現金付款)
@@ -52,22 +54,51 @@
   </div>
 
   <!-- 🔹郵寄欄位 -->
-  <div id="shipping-info" style="display:none;">
-    <div class="form-group">
-      <label for="receiver-name">收件人</label>
-      <input type="text" id="receiver-name" placeholder="請輸入收件人姓名">
+
+<div id="shipping-info" style="display:none;">
+
+  <!-- 運費提醒 -->
+  <div style="
+    background: #fff4e5;
+    border: 1px solid #f3c78b;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  ">
+    <div style="font-size: 16px; font-weight: bold; color: #b45309;">
+      🚚 宅配運費提醒
     </div>
 
-    <div class="form-group">
-      <label for="receiver-phone">收件人電話</label>
-      <input type="text" id="receiver-phone" placeholder="請輸入收件人電話">
+    <div style="font-size: 17px; font-weight: bold; color: #c2410c; margin-top: 8px;">
+      運費自付 $120 元
     </div>
 
-    <div class="form-group">
-      <label for="receiver-address">收件地址</label>
-      <input type="text" id="receiver-address" placeholder="請輸入收件地址">
+    <div style="font-size: 14px; color: #15803d; margin-top: 5px;">
+      🎉 訂單滿 $2,000 元，即享免運費！
     </div>
   </div>
+
+  <!-- 收件資料 -->
+  <div class="form-group">
+    <label for="receiver-name">收件人姓名</label>
+    <input type="text" id="receiver-name"
+           placeholder="請輸入收件人姓名">
+  </div>
+
+  <div class="form-group">
+    <label for="receiver-phone">收件人電話</label>
+    <input type="text" id="receiver-phone"
+           placeholder="請輸入收件人電話">
+  </div>
+
+  <div class="form-group">
+    <label for="receiver-address">收件地址</label>
+    <input type="text" id="receiver-address"
+           placeholder="請輸入完整收件地址">
+  </div>
+
+</div>
+
 
   <button type="button" class="checkout-btn" onclick="checkout()">🛍 送出訂單</button>
 </form>

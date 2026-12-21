@@ -22,6 +22,9 @@
 <h2>🧾 訂單列表</h2>
 <div id="orders-table">Loading...</div>
 
+<h2>🚚 宅配訂單資訊</h2>
+<div id="shipping-orders-table">Loading...</div>
+
 <h2>📨 客戶留言</h2>
 <div id="message-table">Loading...</div>
 
@@ -64,6 +67,9 @@ async function loadOrders() {
         soap_box_count: r.soap_box_count,
         delivery_method: r.delivery_method,
         pickup_time: r.pickup_time,
+        receiver_name: r.receiver_name,
+        receiver_phone: r.receiver_phone,
+        receiver_address: r.receiver_address,
         items: {},
         total: 0
       };
@@ -75,7 +81,9 @@ async function loadOrders() {
     map[r.order_id].total += r.quantity * r.price;
   });
 
-  renderOrders(Object.values(map));
+  const orders = Object.values(map);
+  renderOrders(orders);
+  renderShippingOrders(orders);
 }
 
 /* =====================
@@ -141,6 +149,46 @@ function renderOrders(orders) {
 
   html += "</table>";
   document.getElementById("orders-table").innerHTML = html;
+}
+
+
+/* =====================
+   Render 宅配訂單資訊
+===================== */
+function renderShippingOrders(orders) {
+  const shippingOrders = orders.filter(o => o.delivery_method === "shipping");
+  const container = document.getElementById("shipping-orders-table");
+
+  if (shippingOrders.length === 0) {
+    container.innerText = "目前沒有宅配訂單";
+    return;
+  }
+
+  let html = `
+    <table>
+      <tr>
+        <th>訂單時間</th>
+        <th>訂單編號</th>
+        <th>收件人姓名</th>
+        <th>收件人電話</th>
+        <th>收件地址</th>
+      </tr>
+  `;
+
+  shippingOrders.forEach(o => {
+    html += `
+      <tr>
+        <td>${new Date(o.created_at).toLocaleString("zh-TW")}</td>
+        <td>${o.order_id || "-"}</td>
+        <td>${o.receiver_name || "-"}</td>
+        <td>${o.receiver_phone || "-"}</td>
+        <td style="text-align:left">${o.receiver_address || "-"}</td>
+      </tr>
+    `;
+  });
+
+  html += "</table>";
+  container.innerHTML = html;
 }
 
 /* =====================
