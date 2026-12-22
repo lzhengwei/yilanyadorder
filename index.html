@@ -38,6 +38,7 @@
       <span class="close">&times;</span>
       <h3>🔍 查詢訂單</h3>
       <input type="text" id="order-search-input" placeholder="輸入訂單編號或姓名">
+      <input type="tel" id="order-search-phone" placeholder="下單時填寫的電話">
       <button id="order-search-btn">查詢</button>
       <div id="order-search-result"></div>
     </div>
@@ -56,8 +57,34 @@
       <p><strong>LINE ID：</strong> shiki1121</p>
     </div>
 
+    <!-- 匯款資訊 -->
+    <div class="payment-info">
+      <h3>💳 線上繳款資訊</h3>
+
+      <p>如使用郵寄，請透過佛光山雷音寺線上捐款系統完成繳款。</p>
+
+      <a
+        href="https://fgspay.fgs.org.tw/MDON/T89080D40400"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="payment-link"
+      >
+        前往線上繳款 →
+      </a>
+
+      <div class="payment-note">
+        <strong>⚠️ 繳款備註請務必填寫：</strong>
+        <p>姓名-新春手作</p>
+      </div>
+
+      <small>
+        請確認繳款備註正確填寫，以利主辦單位核對款項。
+      </small>
+    </div>
+
     <div class="contact-form">
       <h2 class="contact-title">留言給我們</h2>
+
       <label>您的名字：</label>
       <input id="msg-name" type="text" placeholder="請輸入姓名">
 
@@ -70,7 +97,9 @@
       <label>留言內容：</label>
       <textarea id="msg-content" placeholder="請輸入留言"></textarea>
 
-      <button id="sendMessageBtn" class="contact-send-btn">送出留言</button>
+      <button id="sendMessageBtn" class="contact-send-btn">
+        送出留言
+      </button>
     </div>
   </div>
 </div>

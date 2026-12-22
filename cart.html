@@ -45,8 +45,9 @@
   <div id="pickup-options" class="form-group">
     <label for="pickup-time">選擇取貨時間</label>
     <select id="pickup-time">
-      <option value="0207">1/10 別院臘八粥活動 09:00~16:00</option>
-      <option value="0207">1/30 別院大掃除 09:00~12:00</option>
+      <option value="1227">12/27 童軍冬至活動 13:00~16:00</option>
+      <option value="0110">1/10 別院臘八粥活動 09:00~16:00</option>
+      <option value="0130">1/30 別院大掃除 09:00~12:00</option>
     </select>
     <span style="font-size: smaller;">
       取貨地點：蘭陽別院二樓青年團辦公室(取貨同時現金付款)
@@ -136,47 +137,94 @@
     });
 
 
-    function renderCart() {
-      const cartEl = document.getElementById("cart");
-      const totalEl = document.getElementById("cart-total");
-      const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+    
+function renderCart() {
+  const cartEl = document.getElementById("cart");
+  const totalEl = document.getElementById("cart-total");
+  const cart = JSON.parse(localStorage.getItem("cart") || "[]");
 
-      if (cart.length === 0) {
-        cartEl.innerHTML = "<p>購物車是空的。</p>";
-        totalEl.textContent = "";
-        return;
-      }
+  if (cart.length === 0) {
+    cartEl.innerHTML = "<p>購物車是空的。</p>";
+    totalEl.textContent = "";
+    return;
+  }
 
-      let total = 0;
-      cartEl.innerHTML = cart.map(c => {
-        const p = localProducts.find(p => p.id === c.id);
-        if (!p) return "";
-        // 支援全站或全域變數（來自 script.js）或使用 fallback
-        const saleActive = (typeof SALE_ACTIVE !== 'undefined') ? SALE_ACTIVE : false;
-        const discountRate = (typeof DISCOUNT_RATE !== 'undefined') ? DISCOUNT_RATE : 1;
-        const unitPrice = saleActive ? Math.round(p.price * discountRate) : p.price;
-        const subtotal = unitPrice * c.qty;
-        total += subtotal;
-        return `
-          <div class="cart-item">
-            <button class="delete-btn" onclick="removeItem(${c.id}, '${p.name}')">✖</button>
-            <img src="${p.image_url}" alt="${p.name}">
-            <div class="cart-info">
-              <h4>${p.name}</h4>
-              <p>數量：${c.qty}</p>
-            </div>
-            <div class="cart-price">
-              ${saleActive ? `
-                <p><span class="orig">$${p.price} / 件</span> <span class="discount-price">$${unitPrice} / 件</span></p>
-              ` : `<p>$${p.price} / 件</p>` }
-              <strong>小計：$${subtotal}</strong>
-            </div>
-          </div>
-        `;
-      }).join("");
+  let total = 0;
 
-      totalEl.textContent = `總金額：$${total}`;
-    }
+  cartEl.innerHTML = cart.map(c => {
+    const p = localProducts.find(p => p.id === c.id);
+    if (!p) return "";
+
+    const saleActive = (typeof SALE_ACTIVE !== 'undefined') ? SALE_ACTIVE : false;
+    const discountRate = (typeof DISCOUNT_RATE !== 'undefined') ? DISCOUNT_RATE : 1;
+    const unitPrice = saleActive ? Math.round(p.price * discountRate) : p.price;
+
+    const subtotal = unitPrice * c.qty;
+    total += subtotal;
+
+    return `
+      <div class="cart-item">
+        <button class="delete-btn" onclick="removeItem(${c.id}, '${p.name}')">✖</button>
+        <img src="${p.image_url}" alt="${p.name}">
+        <div class="cart-info">
+          <h4>${p.name}</h4>
+          <p>數量：${c.qty}</p>
+        </div>
+        <div class="cart-price">
+          ${saleActive ? `
+            <p><span class="orig">$${p.price} / 件</span>
+            <span class="discount-price">$${unitPrice} / 件</span></p>
+          ` : `<p>$${p.price} / 件</p>`}
+          <strong>小計：$${subtotal}</strong>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // 🔹 判斷取貨方式與運費
+  const deliveryMethod = document.querySelector('input[name="delivery"]:checked')?.value;
+
+  let shippingFee = 0;
+
+  if (deliveryMethod === "shipping" && total < 2000) {
+    shippingFee = 120;
+  }
+
+  const finalTotal = total + shippingFee;
+
+// 🔹 顯示總金額與運費
+if (deliveryMethod === "shipping" && shippingFee > 0) {
+  totalEl.innerHTML = `
+    <p style="font-size:18px; color:#555;">
+      商品總金額：$${total}
+    </p>
+    <p style="font-size:18px; color:#c2410c; font-weight:bold;">
+      🚚 宅配運費：$${shippingFee}
+    </p>
+    <div style="
+      margin-top:12px;
+      padding:12px 16px;
+      background:#fff4e5;
+      border-radius:10px;
+      border:1px solid #f3c78b;
+    ">
+      <strong style="
+        font-size:24px;
+        color:#b91c1c;
+      ">
+        應付總金額：$${finalTotal}
+      </strong>
+    </div>
+  `;
+} else {
+  totalEl.innerHTML = `
+    <strong style="font-size:22px; color:#333;">
+      商品總金額：$${total}
+    </strong>
+  `;
+}
+}
+
 
     function removeItem(id, name) {
       let cart = JSON.parse(localStorage.getItem("cart") || "[]");
@@ -224,17 +272,20 @@
     });
   });
 
-    deliveryRadios.forEach(radio => {
-        radio.addEventListener("change", () => {
-          if (radio.value === "pickup" && radio.checked) {
-            pickupOptions.style.display = "block";
-            shippingInfo.style.display = "none";
-          } else if (radio.value === "shipping" && radio.checked) {
-            pickupOptions.style.display = "none";
-            shippingInfo.style.display = "block";
-          }
-        });
-      });
+  deliveryRadios.forEach(radio => {
+    radio.addEventListener("change", () => {
+      if (radio.value === "pickup" && radio.checked) {
+        pickupOptions.style.display = "block";
+        shippingInfo.style.display = "none";
+      } else if (radio.value === "shipping" && radio.checked) {
+        pickupOptions.style.display = "none";
+        shippingInfo.style.display = "block";
+      }
+
+      // 更新購物車總金額
+      renderCart();
+    });
+  });
     });
 
     function checkSoapboxEligibility() {

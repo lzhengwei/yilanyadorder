@@ -129,3 +129,63 @@ h3{padding:0 20px;margin-top:28px}
   .cart-btn:hover{background:var(--red-d)}
   .cart-badge{top:6px;right:8px}
 }
+/* 線上繳款資訊 */
+.payment-info {
+  background: #fff8ed;
+  border: 1px solid #f0d6ae;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 20px 0;
+  text-align: center;
+}
+
+.payment-info h3 {
+  color: #8b572a;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.payment-info p {
+  margin: 8px 0;
+  line-height: 1.6;
+}
+
+.payment-link {
+  display: inline-block;
+  background: #a66b3f;
+  color: #fff;
+  text-decoration: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  margin: 10px 0;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+
+.payment-link:hover {
+  background: #80502f;
+}
+
+.payment-note {
+  background: #fff;
+  border: 1px dashed #d5a66d;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 12px 0;
+}
+
+.payment-note strong {
+  color: #b34b35;
+}
+
+.payment-note p {
+  font-size: 17px;
+  font-weight: bold;
+  color: #8b572a;
+  letter-spacing: 1px;
+}
+
+.payment-info small {
+  color: #777;
+  line-height: 1.6;
+}

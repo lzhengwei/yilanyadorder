@@ -77,7 +77,7 @@ const groups = [
     { id:3, name:'潮流玩具鑰匙圈', startId:12, endId:18 },
     { id:4, name:'小熊維尼系列', startId:19, endId:21 } ] },
   { id:'plush', name:'毛絨娃娃與小夜燈', desc:'', categories:[
-    { id:5, name:'小夜燈', startId:22, endId:22, desc:'USB 充電' },
+    { id:5, name:'小夜燈', startId:22, endId:22, desc:'' },
     { id:6, name:'絨毛娃娃', startId:23, endId:27, desc:'尺寸：13cm' } ] },
   { id:'blocks', name:'積木', desc:'', categories:[
     { id:7, name:'積木', startId:28, endId:35 } ] }
@@ -105,7 +105,7 @@ const rows = [
   [19,'小熊維尼吐司鑰匙圈',100,'keychain/潮流玩具公仔_小熊維尼吐司鑰匙圈.jpeg','Food 維尼系列'],
   [20,'小熊維尼奶茶鑰匙圈',100,'keychain/潮流玩具公仔_小熊維尼奶茶鑰匙圈.jpeg','Food 維尼系列'],
   [21,'小熊維尼漢堡鑰匙圈',100,'keychain/潮流玩具公仔_小熊維尼漢堡鑰匙圈.jpeg','Food 維尼系列'],
-  [22,'綿羊拍拍小夜燈',150,'plush/綿羊小夜燈.jpeg','USB 充電'],
+  [22,'綿羊拍拍小夜燈',150,'plush/綿羊小夜燈.jpeg',''],
   [23,'毛怪(蘇利文)',150,'plush/小絨毛娃娃_毛怪.jpeg','尺寸:13cm'],
   [24,'派大星',150,'plush/小絨毛娃娃_派大星.jpeg','尺寸:13cm'],
   [25,'海綿寶寶',150,'plush/小絨毛娃娃_海綿寶寶.jpeg','尺寸:13cm'],
@@ -119,11 +119,11 @@ const rows = [
   [33,'小沙彌積木',99,'blocks/積木_小沙彌積木.jpeg','263 粒'],
   [34,'觀世音積木 No.6071',149,'blocks/積木_觀世音積木.jpeg','691 粒'],
   [35,'如來佛積木 No.6072',149,'blocks/積木_如來佛積木.jpeg','589 粒'],
-  [36,'紫菜酥(椒鹽)',180,'food/紫菜酥.png','椒鹽口味'],
-  [37,'紫菜酥(芥末)',180,'food/紫菜酥.png','芥末口味'],
+  [36,'紫菜酥(椒鹽)',180,'food/紫菜酥_椒鹽.jpeg','椒鹽口味'],
+  [37,'紫菜酥(芥末)',180,'food/紫菜酥_芥末.jpeg','芥末口味'],
   [38,'紫菜酥(香辣)',180,'food/紫菜酥_香辣.jpeg','香辣口味'],
-  [39,'紫菜酥(孜然)',220,'food/紫菜酥.png','孜然口味'],
-  [40,'紫菜酥(梅子)',220,'food/紫菜酥.png','梅子口味'],
+  [39,'紫菜酥(孜然)',220,'food/紫菜酥_孜然.jpeg','孜然口味'],
+  [40,'紫菜酥(梅子)',220,'food/紫菜酥_梅子.jpeg','梅子口味'],
   [41,'紫菜酥(七味唐辛子)',220,'food/紫菜酥_七味.jpeg','七味唐辛子口味'],
   [42,'原味麥片餅乾',120,'food/原味麥片餅乾.png',''],
   [43,'巧克力燕麥餅乾',150,'food/巧克力燕麥餅乾.png',''],
@@ -698,52 +698,104 @@ async function checkout() {
 }
 
 // ✅ 顯示購買明細浮窗
+
 function showOrderSummary(order) {
   const products = localProducts;
+
+  // 🔹 計算商品總金額
+  const productTotal = order.items.reduce((s, i) => {
+    const p = products.find(p => p.id === i.id);
+    return s + (p ? p.price * i.qty : 0);
+  }, 0);
+
+  // 🔹 判斷取貨方式與運費
+  const deliveryMethod = order.delivery_method;
+  const shippingFee =
+    deliveryMethod === "shipping" && productTotal < 2000 ? 120 : 0;
+
+  const finalTotal = productTotal + shippingFee;
+
   const modal = document.createElement("div");
   modal.id = "order-summary";
+
   modal.innerHTML = `
-  <div class="summary-overlay">
-    <div class="summary-box">
-      <h2>✅ 訂單建立成功！</h2>
+    <div class="summary-overlay">
+      <div class="summary-box">
+        <h2>✅ 訂單建立成功！</h2>
 
-      <div class="summary-content">
-        <p><strong>訂單編號：</strong>${order.order_id}</p>
-        <hr>
-        <h3>購買者資料</h3>
-        <p>👤 姓名：${order.buyer_name}</p>
-        <p>📞 電話：${order.buyer_phone}</p>
-        <p>💬 Line ID：${order.buyer_line}</p>
-        ${renderDeliveryInfo(order)}
-        <hr>
-        <h3>商品明細</h3>
+        <div class="summary-content">
+          <p><strong>訂單編號：</strong>${order.order_id}</p>
+          <hr>
 
-        <div class="summary-items">
-          ${order.items.map(i => {
-            const p = products.find(p => p.id === i.id);
-            return `
-              <div class="summary-item">
-                <span>${p?.name || "未知商品"} × ${i.qty}</span>
-                <span>$${(p?.price || 0) * i.qty}</span>
+          <h3>購買者資料</h3>
+          <p>👤 姓名：${order.buyer_name}</p>
+          <p>📞 電話：${order.buyer_phone}</p>
+          <p>💬 Line ID：${order.buyer_line}</p>
+
+          ${renderDeliveryInfo(order)}
+
+          <hr>
+          <h3>商品明細</h3>
+
+          <div class="summary-items">
+            ${order.items.map(i => {
+              const p = products.find(p => p.id === i.id);
+              return `
+                <div class="summary-item">
+                  <span>${p?.name || "未知商品"} × ${i.qty}</span>
+                  <span>$${(p?.price || 0) * i.qty}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <hr>
+
+          <!-- 🔹 金額資訊 -->
+          ${
+            deliveryMethod === "shipping" && shippingFee > 0
+            ? `
+              <p style="font-size:18px; color:#555;">
+                商品總金額：$${productTotal}
+              </p>
+
+              <p style="font-size:18px; color:#c2410c; font-weight:bold;">
+                🚚 宅配運費：$${shippingFee}
+              </p>
+
+              <div style="
+                margin-top:12px;
+                padding:12px 16px;
+                background:#fff4e5;
+                border-radius:10px;
+                border:1px solid #f3c78b;
+              ">
+                <strong style="
+                  font-size:24px;
+                  color:#b91c1c;
+                ">
+                  應付總金額：$${finalTotal}
+                </strong>
               </div>
-            `;
-          }).join("")}
+            `
+            : `
+              <strong style="font-size:22px; color:#333;">
+                商品總金額：$${productTotal}
+              </strong>
+            `
+          }
+
+          ${renderPaymentInfo(order)}
         </div>
 
-        <hr>
-        <p><strong>總金額：</strong>$${order.items.reduce((s, i) => {
-        const p = products.find(p => p.id === i.id);
-        return s + (p ? p.price * i.qty : 0);
-        }, 0)}</p>
-      </div>
-
-      <div class="summary-actions">
-        <button id="save-order">💾 儲存結果</button>
-        <button id="close-summary">✖ 關閉</button>
+        <div class="summary-actions">
+          <button id="save-order">💾 儲存結果</button>
+          <button id="close-summary">✖ 關閉</button>
+        </div>
       </div>
     </div>
-  </div>
-`;
+  `;
+
   document.body.appendChild(modal);
 
   // === 匯出 PDF ===
@@ -755,6 +807,7 @@ function showOrderSummary(order) {
     window.location.href = "index.html";
   };
 }
+
 
 function renderDeliveryInfo(o) {
   if (o.delivery_method === "pickup") {
@@ -773,6 +826,104 @@ function renderDeliveryInfo(o) {
   }
   return "";
 }
+
+
+// === 顯示郵寄訂單繳款資訊 ===
+function renderPaymentInfo(order) {
+
+  // 現場自取不顯示繳款提示
+  if (order.delivery_method !== "shipping") {
+    return "";
+  }
+
+  const paymentNote = `${order.buyer_name}-新春手作`;
+
+  return `
+    <div style="
+      background: #fff8e8;
+      border: 1px solid #e5c77b;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 18px;
+      text-align: left;
+    ">
+
+      <h3 style="
+        color: #8b4513;
+        margin-top: 0;
+      ">
+        💳 郵寄訂單｜線上繳款
+      </h3>
+
+      <p style="font-size: 14px; color: #555;">
+        如使用郵寄，請透過佛光山雷音寺線上捐款系統完成繳款。
+      </p>
+
+      <a
+        href="https://fgspay.fgs.org.tw/MDON/T89080D40400"
+        target="_blank"
+        rel="noopener noreferrer"
+        style="
+          display: block;
+          background: #a71d20;
+          color: white;
+          text-align: center;
+          text-decoration: none;
+          padding: 13px;
+          border-radius: 7px;
+          font-weight: bold;
+          margin: 15px 0;
+        "
+      >
+        前往佛光山雷音寺線上繳款 →
+      </a>
+
+      <div style="
+        background: #fff0f0;
+        border-left: 4px solid #c62828;
+        border-radius: 5px;
+        padding: 12px;
+      ">
+
+        <p style="
+          color: #b71c1c;
+          font-weight: bold;
+          margin-top: 0;
+        ">
+          ⚠️ 繳款備註請務必填寫
+        </p>
+
+        <p style="font-size: 14px;">
+          請在繳款時備註以下內容，以利核對訂單：
+        </p>
+
+        <div style="
+          background: white;
+          border: 1px dashed #c62828;
+          padding: 12px;
+          border-radius: 5px;
+          text-align: center;
+          font-size: 18px;
+          font-weight: bold;
+          color: #b71c1c;
+        ">
+          ${paymentNote}
+        </div>
+
+        <p style="
+          font-size: 12px;
+          color: #777;
+          margin-bottom: 0;
+        ">
+          請確認姓名正確，並完整填寫「-新春手作」。
+        </p>
+
+      </div>
+
+    </div>
+  `;
+}
+
 
 // === 訂單查詢浮窗控制 ===
 document.addEventListener("DOMContentLoaded", () => {
@@ -806,11 +957,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const res = await fetch(`${API_BASE}/order/search?q=${encodeURIComponent(q)}`);
-      if (!res.ok) {
-        const msg = await res.text();
-        throw new Error(msg);
-      }
+      const phone = document.getElementById("order-search-phone").value.trim();
+      if (!q || !phone) { resultBox.innerHTML = "⚠️ 請輸入訂單編號或姓名,以及下單電話"; return; }
+      const res = await fetch(`${API_BASE}/order/search?q=${encodeURIComponent(q)}&phone=${encodeURIComponent(phone)}`);
+      if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.message || "查詢失敗"); }
       const data = await res.json();
 
       // 整理查詢結果
@@ -878,7 +1028,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
           try {
             const r = await fetch(`${API_BASE}/order/revert/${orderId}`, {
-              method: "PUT"
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ phone })
             });
 
             if (!r.ok) {
