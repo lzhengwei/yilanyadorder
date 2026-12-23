@@ -189,3 +189,34 @@ h3{padding:0 20px;margin-top:28px}
   color: #777;
   line-height: 1.6;
 }
+
+.payment-guide {
+  margin: 15px 0;
+  padding: 12px 15px;
+  background: #f5f8fc;
+  border: 1px solid #dce6f1;
+  border-radius: 8px;
+}
+
+.payment-guide strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #355878;
+}
+
+.payment-guide p {
+  margin: 5px 0 10px;
+  font-size: 14px;
+  color: #555;
+}
+
+.guide-link {
+  display: inline-block;
+  color: #2875b9;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.guide-link:hover {
+  text-decoration: underline;
+}

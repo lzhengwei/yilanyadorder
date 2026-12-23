@@ -827,8 +827,6 @@ function renderDeliveryInfo(o) {
   return "";
 }
 
-
-// === 顯示郵寄訂單繳款資訊 ===
 function renderPaymentInfo(order) {
 
   // 現場自取不顯示繳款提示
@@ -878,6 +876,52 @@ function renderPaymentInfo(order) {
         前往佛光山雷音寺線上繳款 →
       </a>
 
+      <!-- 繳費說明 -->
+      <div style="
+        background: #f0f6ff;
+        border: 1px solid #c5d8ef;
+        border-radius: 7px;
+        padding: 13px;
+        margin: 15px 0;
+      ">
+
+        <p style="
+          color: #285b91;
+          font-weight: bold;
+          margin: 0 0 8px;
+        ">
+          📖 線上繳費操作說明
+        </p>
+
+        <p style="
+          font-size: 13px;
+          color: #555;
+          margin: 0 0 10px;
+        ">
+          不清楚如何操作線上繳款嗎？請參閱繳費教學。
+        </p>
+
+        <a
+          href="payment_guide.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="
+            display: block;
+            background: #356fa8;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+          "
+        >
+          查看繳費說明 →
+        </a>
+
+      </div>
+
       <div style="
         background: #fff0f0;
         border-left: 4px solid #c62828;
@@ -923,7 +967,6 @@ function renderPaymentInfo(order) {
     </div>
   `;
 }
-
 
 // === 訂單查詢浮窗控制 ===
 document.addEventListener("DOMContentLoaded", () => {
