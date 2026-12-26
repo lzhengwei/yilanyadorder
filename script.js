@@ -1182,8 +1182,23 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
+// ===== 伺服器喚醒提示(Render 免費方案閒置後第一次要等 30~60 秒)=====
+function wakeServer() {
+  const banner = document.createElement("div");
+  banner.id = "wake-banner";
+  banner.hidden = true;
+  banner.setAttribute("role", "status");
+  banner.textContent = "伺服器載入中, 約需等待 30 到 60 秒,請稍候…";
+  document.body.prepend(banner);
+
+  const timer = setTimeout(() => { banner.hidden = false; }, 3000);   // 3 秒沒回應才顯示
+  return fetch(`${API_BASE}/health`, { cache: "no-store" })
+    .catch(() => {})                                                  // 失敗不報錯,由各功能自己處理
+    .finally(() => { clearTimeout(timer); banner.hidden = true; });   // 回應後隱藏
+}
+
 // 🚀 初始化
-loadCategories();
+wakeServer();
 loadProducts();
 loadCart();
 initCartBadge();

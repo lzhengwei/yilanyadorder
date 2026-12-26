@@ -129,6 +129,9 @@ h3{padding:0 20px;margin-top:28px}
   .cart-btn:hover{background:var(--red-d)}
   .cart-badge{top:6px;right:8px}
 }
+
+#wake-banner{position:sticky;top:0;z-index:70;padding:10px 16px;text-align:center;font-size:14px;background:#fff4d6;color:var(--ink);border-bottom:1px solid var(--gold)}
+#wake-banner[hidden]{display:none}
 /* 線上繳款資訊 */
 .payment-info {
   background: #fff8ed;
