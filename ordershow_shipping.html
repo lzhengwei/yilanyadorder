@@ -2,82 +2,189 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>訂單後台</title>
 <style>
-  body { font-family: Arial, sans-serif; padding: 20px; }
-  h1,h2 { margin-top: 28px; }
-  table { border-collapse: collapse; width: 100%; margin-top: 12px; }
-  table, th, td { border: 1px solid #aaa; }
-  th, td { padding: 6px; font-size: 13px; text-align: center; }
-  th { background: #f3f3f3; }
+  :root { --red:#a71d20; --red-d:#84151a; --line:#ddd; --ink:#2a1a1a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: 'Noto Sans TC', Arial, sans-serif; color:var(--ink); background:#f7f3f2; }
+  button { font:inherit; background:var(--red); color:#fff; border:0; border-radius:8px; padding:8px 16px; font-weight:700; cursor:pointer; }
+  button:hover:not(:disabled) { background:var(--red-d); }
+  button:disabled { background:#cbbdbb; cursor:wait; }
+
+  /* 登入畫面 */
+  #login { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .login-card { width:100%; max-width:360px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px; box-shadow:0 6px 24px #0001; }
+  .login-card h1 { margin:0 0 4px; font-size:22px; }
+  .login-card p { margin:0 0 16px; color:#7a6766; font-size:14px; }
+  .login-card input { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; margin-bottom:12px; }
+  .login-card button { width:100%; padding:11px; }
+  #login-msg { min-height:1.4em; margin-top:10px; font-size:14px; color:var(--red); }
+
+  /* 後台 */
+  #app { display:none; }
+  .topbar { display:flex; align-items:center; gap:10px; padding:12px 20px; background:var(--red); color:#fff; position:sticky; top:0; z-index:5; }
+  .topbar h1 { margin:0 auto 0 0; font-size:20px; }
+  .topbar button { background:#fff; color:var(--red); }
+  main { padding:0 20px 40px; }
+  h2 { margin:28px 0 8px; }
+  .scroll { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { border:1px solid var(--line); padding:6px 8px; font-size:13px; text-align:center; white-space:nowrap; }
+  th { background:#f3ecea; }
+  td.left { text-align:left; white-space:normal; min-width:200px; }
+  .err { color:var(--red); font-weight:700; }
 </style>
 </head>
 <body>
 
-<h1>📦 訂單管理後台</h1>
+<!-- 登入 -->
+<div id="login">
+  <form class="login-card" id="login-form" autocomplete="on">
+    <h1>🔒 訂單後台</h1>
+    <p>請輸入管理密碼</p>
+    <input type="password" id="pw" name="password" autocomplete="current-password" placeholder="管理密碼" required autofocus>
+    <button type="submit" id="login-btn">登入</button>
+    <div id="login-msg" role="alert"></div>
+  </form>
+</div>
 
-<h2>📦 商品庫存一覽</h2>
-<div id="stock-table">Loading...</div>
+<!-- 後台內容(登入成功後才顯示與載入資料) -->
+<div id="app">
+  <div class="topbar">
+    <h1>📦 訂單管理後台</h1>
+    <button id="refresh-btn">重新整理</button>
+    <button id="logout-btn">登出</button>
+  </div>
+  <main>
+    <h2>📦 商品庫存一覽</h2>
+    <div class="scroll" id="stock-table">Loading...</div>
 
-<h2>🧾 訂單列表</h2>
-<div id="orders-table">Loading...</div>
+    <h2>🧾 訂單列表</h2>
+    <div class="scroll" id="orders-table">Loading...</div>
 
-<h2>🚚 宅配訂單資訊</h2>
-<div id="shipping-orders-table">Loading...</div>
+    <h2>🚚 宅配訂單資訊</h2>
+    <div class="scroll" id="shipping-orders-table">Loading...</div>
 
-<h2>📨 客戶留言</h2>
-<div id="message-table">Loading...</div>
+    <h2>📨 客戶留言</h2>
+    <div class="scroll" id="message-table">Loading...</div>
+  </main>
+</div>
 
 <script>
 const API_BASE = "https://yilanyadorder-backend.onrender.com";
+const TOKEN_KEY = "adminToken";          // 只存在 sessionStorage,關閉分頁就失效
+const IDLE_MS = 30 * 60 * 1000;          // 閒置 30 分鐘自動登出
+const $ = id => document.getElementById(id);
 
+/* 把資料庫內容轉成安全文字,避免有人在姓名、留言裡塞入惡意網頁程式碼 */
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+class AuthError extends Error {}
+
+/* 所有後台請求都帶管理密碼;後端回 401 代表密碼錯誤或已失效 */
+async function api(path) {
+  const res = await fetch(API_BASE + path, { headers: { "x-admin-token": sessionStorage.getItem(TOKEN_KEY) || "" } });
+  if (res.status === 401) throw new AuthError("未授權");
+  return res;
+}
+
+/* ---------- 登入 / 登出 ---------- */
+function showLogin(msg = "") {
+  sessionStorage.removeItem(TOKEN_KEY);
+  clearTimeout(idleTimer);
+  $("app").style.display = "none";
+  $("login").style.display = "flex";
+  $("pw").value = "";
+  $("login-msg").textContent = msg;
+  $("login-btn").disabled = false;
+  $("login-btn").textContent = "登入";
+  $("pw").focus();
+}
+
+async function showApp() {
+  $("login").style.display = "none";
+  $("app").style.display = "block";
+  resetIdle();
+  await loadAll();
+}
+
+$("login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pw = $("pw").value;
+  if (!pw) return;
+  const btn = $("login-btn");
+  btn.disabled = true;
+  btn.textContent = "驗證中…(伺服器喚醒可能需要約一分鐘)";
+  $("login-msg").textContent = "";
+  try {
+    // 用需要管理權限的 API 驗證密碼
+    const res = await fetch(API_BASE + "/api/message/all", { headers: { "x-admin-token": pw } });
+    if (res.status === 401) return showLogin("密碼錯誤,請再試一次");
+    if (!res.ok) throw new Error("status " + res.status);
+    sessionStorage.setItem(TOKEN_KEY, pw);
+    await showApp();
+  } catch (err) {
+    showLogin("無法連線到伺服器,請稍後再試");
+  }
+});
+
+$("logout-btn").addEventListener("click", () => showLogin("已登出"));
+$("refresh-btn").addEventListener("click", () => loadAll());
+
+/* 閒置自動登出 */
+let idleTimer;
+function resetIdle() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => showLogin("閒置過久,已自動登出"), IDLE_MS);
+}
+["click", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, () => {
+  if (sessionStorage.getItem(TOKEN_KEY)) resetIdle();
+}));
+
+/* ---------- 載入資料 ---------- */
 let products = [];
 
-/* =====================
-   載入商品（唯一來源）
-===================== */
+async function loadAll() {
+  try {
+    await loadProducts();          // 一定先
+    await loadOrders();
+    await loadMessages();
+  } catch (e) {
+    if (e instanceof AuthError) return showLogin("密碼已失效,請重新登入");
+    console.error(e);
+    $("orders-table").innerHTML = '<span class="err">載入失敗,請按「重新整理」再試一次</span>';
+  }
+}
+
 async function loadProducts() {
-  const res = await fetch(`${API_BASE}/api/products`);
+  const res = await api("/api/products");
   if (!res.ok) throw new Error("商品讀取失敗");
   products = await res.json();
   renderStockTable();
 }
 
-/* =====================
-   載入訂單
-===================== */
 async function loadOrders() {
-  const res = await fetch(`${API_BASE}/api/order/search?q=%25`);
-  if (!res.ok) {
-    document.getElementById("orders-table").innerText = "無法載入訂單";
-    return;
-  }
+  const res = await api("/api/order/search?q=%25");
+  let rows = [];
+  if (res.status === 404) rows = [];                     // 還沒有任何訂單
+  else if (!res.ok) { $("orders-table").innerHTML = '<span class="err">無法載入訂單</span>'; return; }
+  else rows = await res.json();
 
-  const rows = await res.json();
   const map = {};
-
   rows.forEach(r => {
     if (!map[r.order_id]) {
       map[r.order_id] = {
-        created_at: r.created_at,
-        order_id: r.order_id,
-        buyer_name: r.buyer_name,
-        buyer_phone: r.buyer_phone,
-        buyer_line: r.buyer_line,
-        soap_box_count: r.soap_box_count,
-        delivery_method: r.delivery_method,
-        pickup_time: r.pickup_time,
-        receiver_name: r.receiver_name,
-        receiver_phone: r.receiver_phone,
-        receiver_address: r.receiver_address,
-        items: {},
-        total: 0
+        created_at: r.created_at, order_id: r.order_id,
+        buyer_name: r.buyer_name, buyer_phone: r.buyer_phone, buyer_line: r.buyer_line,
+        delivery_method: r.delivery_method, pickup_time: r.pickup_time,
+        receiver_name: r.receiver_name, receiver_phone: r.receiver_phone, receiver_address: r.receiver_address,
+        items: {}, total: 0
       };
     }
-
-    map[r.order_id].items[r.product_name] =
-      (map[r.order_id].items[r.product_name] || 0) + r.quantity;
-
+    map[r.order_id].items[r.product_name] = (map[r.order_id].items[r.product_name] || 0) + r.quantity;
     map[r.order_id].total += r.quantity * r.price;
   });
 
@@ -86,153 +193,76 @@ async function loadOrders() {
   renderShippingOrders(orders);
 }
 
-/* =====================
-   Render 商品庫存
-===================== */
-function renderStockTable() {
-  let html = "<table><tr>";
-  html += "<th>ID</th><th>商品</th><th>單價</th><th>庫存</th></tr>";
+async function loadMessages() {
+  const res = await api("/api/message/all");
+  if (!res.ok) { $("message-table").innerHTML = '<span class="err">無法載入留言</span>'; return; }
+  const rows = await res.json();
+  if (rows.length === 0) { $("message-table").textContent = "目前沒有留言"; return; }
 
-  products.forEach(p => {
+  let html = "<table><tr><th>時間</th><th>姓名</th><th>電話</th><th>LINE</th><th>內容</th></tr>";
+  rows.forEach(m => {
     html += `<tr>
-      <td>${p.id}</td>
-      <td>${p.name}</td>
-      <td>$${p.price}</td>
-      <td>${p.stock}</td>
+      <td>${esc(new Date(m.created_at).toLocaleString("zh-TW"))}</td>
+      <td>${esc(m.name)}</td>
+      <td>${esc(m.phone)}</td>
+      <td>${esc(m.lineid)}</td>
+      <td class="left">${esc(m.content)}</td>
     </tr>`;
   });
-
-  html += "</table>";
-  document.getElementById("stock-table").innerHTML = html;
+  $("message-table").innerHTML = html + "</table>";
 }
 
-/* =====================
-   Render 訂單
-===================== */
-function renderOrders(orders) {
-  let html = "<table><tr>";
-  html += `
-    <th>訂單時間</th>
-    <th>訂單編號</th>
-    <th>姓名</th>
-    <th>電話</th>
-    <th>LINE ID</th>
-    <th>肥皂盒數量</th>
-    <th>取貨方式</th>
-    <th>取貨時間</th>
-  `;
-
+/* ---------- 畫面 ---------- */
+function renderStockTable() {
+  let html = "<table><tr><th>ID</th><th>商品</th><th>單價</th><th>庫存</th></tr>";
   products.forEach(p => {
-    html += `<th>${p.name}<br>庫存:${p.stock}</th>`;
+    html += `<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>$${esc(p.price)}</td><td>${esc(p.stock)}</td></tr>`;
   });
+  $("stock-table").innerHTML = html + "</table>";
+}
 
+function renderOrders(orders) {
+  if (orders.length === 0) { $("orders-table").textContent = "目前沒有訂單"; return; }
+
+  let html = "<table><tr><th>訂單時間</th><th>訂單編號</th><th>姓名</th><th>電話</th><th>LINE ID</th><th>取貨方式</th><th>取貨時間</th>";
+  products.forEach(p => { html += `<th>${esc(p.name)}<br>庫存:${esc(p.stock)}</th>`; });
   html += "<th>訂單合計</th></tr>";
 
   orders.forEach(o => {
-    html += "<tr>";
-    html += `<td>${new Date(o.created_at).toLocaleString("zh-TW")}</td>`;
-    html += `<td>${o.order_id}</td>`;
-    html += `<td>${o.buyer_name}</td>`;
-    html += `<td>${o.buyer_phone}</td>`;
-    html += `<td>${o.buyer_line}</td>`;
-    html += `<td>${o.soap_box_count || 0}</td>`;
-    html += `<td>${o.delivery_method}</td>`;
-    html += `<td>${o.pickup_time ? new Date(o.pickup_time).toLocaleString("zh-TW") : "-"}</td>`;
-
-    products.forEach(p => {
-      html += `<td>${o.items[p.name] || 0}</td>`;
-    });
-
-    html += `<td><strong>$${o.total}</strong></td>`;
-    html += "</tr>";
-  });
-
-  html += "</table>";
-  document.getElementById("orders-table").innerHTML = html;
-}
-
-
-/* =====================
-   Render 宅配訂單資訊
-===================== */
-function renderShippingOrders(orders) {
-  const shippingOrders = orders.filter(o => o.delivery_method === "shipping");
-  const container = document.getElementById("shipping-orders-table");
-
-  if (shippingOrders.length === 0) {
-    container.innerText = "目前沒有宅配訂單";
-    return;
-  }
-
-  let html = `
-    <table>
-      <tr>
-        <th>訂單時間</th>
-        <th>訂單編號</th>
-        <th>收件人姓名</th>
-        <th>收件人電話</th>
-        <th>收件地址</th>
-      </tr>
-  `;
-
-  shippingOrders.forEach(o => {
-    html += `
-      <tr>
-        <td>${new Date(o.created_at).toLocaleString("zh-TW")}</td>
-        <td>${o.order_id || "-"}</td>
-        <td>${o.receiver_name || "-"}</td>
-        <td>${o.receiver_phone || "-"}</td>
-        <td style="text-align:left">${o.receiver_address || "-"}</td>
-      </tr>
-    `;
-  });
-
-  html += "</table>";
-  container.innerHTML = html;
-}
-
-/* =====================
-   留言
-===================== */
-async function loadMessages() {
-  const res = await fetch(`${API_BASE}/api/message/all`);
-  if (!res.ok) {
-    document.getElementById("message-table").innerText = "無法載入留言";
-    return;
-  }
-
-  const rows = await res.json();
-  let html = "<table><tr>";
-  html += "<th>時間</th><th>姓名</th><th>電話</th><th>LINE</th><th>內容</th></tr>";
-
-  rows.forEach(m => {
     html += `<tr>
-      <td>${new Date(m.created_at).toLocaleString("zh-TW")}</td>
-      <td>${m.name}</td>
-      <td>${m.phone}</td>
-      <td>${m.lineid}</td>
-      <td style="text-align:left">${m.content}</td>
+      <td>${esc(new Date(o.created_at).toLocaleString("zh-TW"))}</td>
+      <td>${esc(o.order_id)}</td>
+      <td>${esc(o.buyer_name)}</td>
+      <td>${esc(o.buyer_phone)}</td>
+      <td>${esc(o.buyer_line)}</td>
+      <td>${esc(o.delivery_method)}</td>
+      <td>${esc(o.pickup_time || "-")}</td>`;
+    products.forEach(p => { html += `<td>${o.items[p.name] || 0}</td>`; });
+    html += `<td><strong>$${o.total}</strong></td></tr>`;
+  });
+  $("orders-table").innerHTML = html + "</table>";
+}
+
+function renderShippingOrders(orders) {
+  const list = orders.filter(o => o.delivery_method === "shipping");
+  const box = $("shipping-orders-table");
+  if (list.length === 0) { box.textContent = "目前沒有宅配訂單"; return; }
+
+  let html = "<table><tr><th>訂單時間</th><th>訂單編號</th><th>收件人姓名</th><th>收件人電話</th><th>收件地址</th></tr>";
+  list.forEach(o => {
+    html += `<tr>
+      <td>${esc(new Date(o.created_at).toLocaleString("zh-TW"))}</td>
+      <td>${esc(o.order_id || "-")}</td>
+      <td>${esc(o.receiver_name || "-")}</td>
+      <td>${esc(o.receiver_phone || "-")}</td>
+      <td class="left">${esc(o.receiver_address || "-")}</td>
     </tr>`;
   });
-
-  html += "</table>";
-  document.getElementById("message-table").innerHTML = html;
+  box.innerHTML = html + "</table>";
 }
 
-/* =====================
-   Init（保證順序）
-===================== */
-async function init() {
-  try {
-    await loadProducts();   // 一定先
-    await loadOrders();
-    await loadMessages();
-  } catch (e) {
-    console.error(e);
-    alert("後台初始化失敗，請看 console");
-  }
-}
-init();
+/* ---------- 啟動:有登入紀錄就直接進入,否則顯示登入畫面 ---------- */
+if (sessionStorage.getItem(TOKEN_KEY)) showApp(); else $("pw").focus();
 </script>
 
 </body>
