@@ -1,8 +1,12 @@
 const API_BASE = "https://yilanyadorder-backend.onrender.com/api";
 
-// === 全站促銷設定（僅前端顯示）
-const SALE_ACTIVE = false; // 將此改為 false 可暫時關閉顯示
-const DISCOUNT_RATE = 0.9; // 9 折
+// === 限時折扣(台灣時間)===
+const SALE_LABEL = "12/29 限時9折";
+const SALE_START = Date.parse("2026-12-29T00:00:00+08:00");
+const SALE_END   = Date.parse("2026-12-30T00:00:00+08:00");   // 不含
+const DISCOUNT_RATE = 0.9;
+const SALE_ACTIVE = Date.now() >= SALE_START && Date.now() < SALE_END;
+const salePrice = p => (SALE_ACTIVE ? Math.round(p.price * DISCOUNT_RATE) : p.price);
 
 // 🛒 儲存購物車至 localStorage
 function saveCart(cart) {
@@ -432,7 +436,7 @@ async function loadProducts() {
       <img class="product-card-image" src="${Array.isArray(p.image_url) ? p.image_url[0] : p.image_url}" alt="${p.name}">
       <button class="next-btn">⟩</button>
     </div>
-        ${SALE_ACTIVE ? `<div class="sale-badge">限時9折</div>` : ''}
+        ${SALE_ACTIVE ? `<div class="sale-badge">${SALE_LABEL}</div>` : ''}
     <h3>${p.name}</h3>
     <p class="price">${SALE_ACTIVE ? `<span class="orig">$${p.price}</span> <span class="discount-price">$${Math.round(p.price * DISCOUNT_RATE)}</span>` : `$${p.price}`}</p>
 
@@ -705,7 +709,7 @@ function showOrderSummary(order) {
   // 🔹 計算商品總金額
   const productTotal = order.items.reduce((s, i) => {
     const p = products.find(p => p.id === i.id);
-    return s + (p ? p.price * i.qty : 0);
+    return s + (p ? salePrice(p) * i.qty : 0);
   }, 0);
 
   // 🔹 判斷取貨方式與運費
@@ -743,7 +747,7 @@ function showOrderSummary(order) {
               return `
                 <div class="summary-item">
                   <span>${p?.name || "未知商品"} × ${i.qty}</span>
-                  <span>$${(p?.price || 0) * i.qty}</span>
+                  <span>$${(p ? salePrice(p) : 0) * i.qty}</span>
                 </div>
               `;
             }).join("")}
@@ -1203,3 +1207,11 @@ loadProducts();
 loadCart();
 initCartBadge();
 updateCartBadge();
+
+const promoBadge = document.getElementById("promo-badge");
+if (promoBadge && Date.now() < SALE_END) {
+  promoBadge.hidden = false;
+  promoBadge.textContent = SALE_ACTIVE
+    ? `🔥 ${SALE_LABEL} 進行中,今天 23:59 結束`
+    : `${SALE_LABEL} 即將開跑`;
+}
