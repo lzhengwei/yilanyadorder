@@ -429,6 +429,7 @@ async function loadProducts() {
   const div = document.createElement("div");
   div.className = "product";
   div.dataset.id = p.id;
+  div.dataset.stock = Number(p.stock) || 0;
 
   div.innerHTML = `
     <div class="product-image-wrapper">
@@ -501,26 +502,43 @@ async function loadProducts() {
     // 🔥 為 increase 增加事件
     div.querySelector(".increase").addEventListener("click", (e) => {
       e.stopPropagation();
-      const max = Number(div.dataset.stock) || p.stock;
-      if (Number(qtyInput.value) < max) qtyInput.value = Number(qtyInput.value) + 1;
 
-      div.click(); // 同樣開 modal
+      const max = Number(div.dataset.stock);
+      const current = Number(qtyInput.value);
+
+      if (current < max) {
+        qtyInput.value = current + 1;
+      }
+
+      div.click();
     });
 
     // 🔥 為 add-to-cart 增加事件
     div.querySelector(".add-to-cart").addEventListener("click", (e) => {
       e.stopPropagation();
-      const qty = parseInt(qtyInput.value);
-      if (qty > p.stock) {
-        alert(`⚠️ 數量超過庫存，最多只能買 ${p.stock} 件`);
+
+      const qty = parseInt(qtyInput.value, 10);
+      const stock = Number(div.dataset.stock);
+
+      if (stock <= 0) {
+        alert("⚠️ 商品已售完，無法加入購物車");
         return;
       }
-      if (p.stock <= 0) {
-        alert(`⚠️ 商品已售完，無法加入購物車`);
+
+      if (!qty || qty <= 0) {
+        alert("⚠️ 請選擇購買數量");
         return;
       }
+
+      if (qty > stock) {
+        alert(`⚠️ 數量超過庫存，最多只能買 ${stock} 件`);
+        return;
+      }
+
       updateCart(p.id, qty);
+
       alert(`🛒 已加入購物車：${p.name} x ${qty}`);
+
       qtyInput.value = 0;
       div.click();
     });
@@ -549,7 +567,22 @@ async function loadProducts() {
 
 function updateStocks(backendProducts) {
   backendProducts.forEach(bp => {
-    const productDiv = document.querySelector(`.product[data-id="${bp.id}"]`);
+
+    const stock = Math.max(0, Number(bp.stock) || 0);
+
+    // 同步更新 localProducts
+    const localProduct = localProducts.find(
+      p => Number(p.id) === Number(bp.id)
+    );
+
+    if (localProduct) {
+      localProduct.stock = stock;
+    }
+
+    const productDiv = document.querySelector(
+      `.product[data-id="${bp.id}"]`
+    );
+
     if (!productDiv) return;
 
     const stockElem = productDiv.querySelector(".stock");
@@ -558,17 +591,32 @@ function updateStocks(backendProducts) {
     const inputElem = productDiv.querySelector("input");
     const addBtn = productDiv.querySelector(".add-to-cart");
 
-    productDiv.dataset.stock = bp.stock;
+    // 同步商品卡片庫存
+    productDiv.dataset.stock = stock;
 
-    if (bp.stock > 0) {
-      stockElem.textContent = `剩餘：${bp.stock}`;
+    // 更新數量上限
+    inputElem.max = stock;
+
+    // 如果目前選購數量超過庫存，自動修正
+    let qty = Number(inputElem.value) || 0;
+
+    if (qty > stock) {
+      inputElem.value = stock;
+    }
+
+    if (stock > 0) {
+      stockElem.textContent = `剩餘：${stock}`;
+
       decreaseBtn.disabled = false;
       increaseBtn.disabled = false;
       inputElem.disabled = false;
       addBtn.disabled = false;
-      inputElem.max = bp.stock;
+
     } else {
       stockElem.textContent = "已售完";
+
+      inputElem.value = 0;
+
       decreaseBtn.disabled = true;
       increaseBtn.disabled = true;
       inputElem.disabled = true;
