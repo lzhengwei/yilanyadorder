@@ -35,6 +35,11 @@
   th { background:#f3ecea; }
   td.left { text-align:left; white-space:normal; min-width:200px; }
   .err { color:var(--red); font-weight:700; }
+
+  dialog { border:1px solid var(--line); border-radius:12px; padding:20px; width:min(420px, 92vw); }
+  dialog::backdrop { background:#0006; }
+  dialog table { margin-bottom:12px; }
+  dialog td { white-space:normal; }
 </style>
 </head>
 <body>
@@ -70,6 +75,10 @@
     <h2>📨 客戶留言</h2>
     <div class="scroll" id="message-table">Loading...</div>
   </main>
+  <dialog id="order-dialog">
+    <div id="order-detail"></div>
+    <form method="dialog"><button>關閉</button></form>
+  </dialog>
 </div>
 
 <script>
@@ -102,6 +111,7 @@ function showLogin(msg = "") {
   $("login-btn").disabled = false;
   $("login-btn").textContent = "登入";
   $("pw").focus();
+  $("order-dialog").close();
 }
 
 async function showApp() {
@@ -146,6 +156,7 @@ function resetIdle() {
 
 /* ---------- 載入資料 ---------- */
 let products = [];
+let orderMap = {};
 
 async function loadAll() {
   try {
@@ -181,13 +192,15 @@ async function loadOrders() {
         buyer_name: r.buyer_name, buyer_phone: r.buyer_phone, buyer_line: r.buyer_line,
         delivery_method: r.delivery_method, pickup_time: r.pickup_time,
         receiver_name: r.receiver_name, receiver_phone: r.receiver_phone, receiver_address: r.receiver_address,
-        items: {}, total: 0
+        items: {}, prices: {}, total: 0
       };
     }
     map[r.order_id].items[r.product_name] = (map[r.order_id].items[r.product_name] || 0) + r.quantity;
     map[r.order_id].total += r.quantity * r.price;
+    map[r.order_id].prices[r.product_name] = r.price;
   });
 
+  orderMap = map;
   const orders = Object.values(map);
   renderOrders(orders);
   renderShippingOrders(orders);
@@ -214,12 +227,41 @@ async function loadMessages() {
 
 /* ---------- 畫面 ---------- */
 function renderStockTable() {
-  let html = "<table><tr><th>ID</th><th>商品</th><th>單價</th><th>庫存</th></tr>";
+  let html = "<table><tr><th>ID</th><th>商品</th><th>單價</th><th>庫存</th><th>操作</th></tr>";
   products.forEach(p => {
-    html += `<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>$${esc(p.price)}</td><td>${esc(p.stock)}</td></tr>`;
+    html += `<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>$${esc(p.price)}</td>
+      <td><input type="number" min="0" step="1" value="${esc(p.stock)}" style="width:80px"></td>
+      <td><button data-id="${esc(p.id)}">儲存</button></td></tr>`;
   });
   $("stock-table").innerHTML = html + "</table>";
 }
+
+$("stock-table").addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-id]");
+  if (!btn) return;
+  const p = products.find(x => String(x.id) === btn.dataset.id);
+  const value = btn.closest("tr").querySelector("input").value.trim();
+  const stock = Number(value);
+  const oldStock = Number(p.stock);
+  if (value === "" || !Number.isInteger(stock) || stock < 0) return alert("請輸入 0 以上的整數");
+  if (stock === oldStock) return;
+  if (!confirm(`${p.name}：庫存 ${oldStock} → ${stock}，確定嗎？`)) return;
+
+  btn.disabled = true;
+  try {
+    const res = await api(`/api/products/${p.id}/stock`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ stock, oldStock })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) alert(data.error || "更新失敗");
+  } catch (err) {
+    if (err instanceof AuthError) return showLogin("密碼已失效,請重新登入");
+    alert("連線異常，請確認重新載入後的庫存是否正確");
+  }
+  await loadAll();   // 庫存表和訂單表標頭一起更新
+});
 
 function renderOrders(orders) {
   if (orders.length === 0) { $("orders-table").textContent = "目前沒有訂單"; return; }
@@ -231,7 +273,7 @@ function renderOrders(orders) {
   orders.forEach(o => {
     html += `<tr>
       <td>${esc(new Date(o.created_at).toLocaleString("zh-TW"))}</td>
-      <td>${esc(o.order_id)}</td>
+      <td><a href="#" data-order="${esc(o.order_id)}">${esc(o.order_id)}</a></td>
       <td>${esc(o.buyer_name)}</td>
       <td>${esc(o.buyer_phone)}</td>
       <td>${esc(o.buyer_line)}</td>
@@ -261,8 +303,34 @@ function renderShippingOrders(orders) {
   box.innerHTML = html + "</table>";
 }
 
+$("orders-table").addEventListener("click", e => {
+  const link = e.target.closest("a[data-order]");
+  if (!link) return;
+  e.preventDefault();
+  const o = orderMap[link.dataset.order];
+
+  let html = `<h3>訂單 ${esc(o.order_id)}</h3><p>${esc(o.buyer_name)}　${esc(o.buyer_phone)}</p>
+    <table><tr><th>品項</th><th>數量</th><th>小計</th></tr>`;
+  Object.entries(o.items).forEach(([name, qty]) => {
+    if (qty > 0) html += `<tr><td>${esc(name)}</td><td>${esc(qty)}</td><td>$${qty * o.prices[name]}</td></tr>`;
+  });
+  html += `<tr><th colspan="2">合計</th><th>$${o.total}</th></tr></table>`;
+
+  $("order-detail").innerHTML = html;
+  $("order-dialog").showModal();
+});
+
 /* ---------- 啟動:有登入紀錄就直接進入,否則顯示登入畫面 ---------- */
 if (sessionStorage.getItem(TOKEN_KEY)) showApp(); else $("pw").focus();
+
+async function api(path, options = {}) {
+  const res = await fetch(API_BASE + path, {
+    ...options,
+    headers: { "x-admin-token": sessionStorage.getItem(TOKEN_KEY) || "", ...options.headers }
+  });
+  if (res.status === 401) throw new AuthError("未授權");
+  return res;
+}
 </script>
 
 </body>
