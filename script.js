@@ -642,6 +642,7 @@ async function loadCart() {
 }
 
 // ✅ 結帳
+let submitting = false;
 async function checkout() {
   let cart = JSON.parse(localStorage.getItem("cart") || "[]");
   if (cart.length === 0) {
@@ -697,6 +698,11 @@ async function checkout() {
     orderData.soap_box_count = 0;
   }
 
+    if (submitting) return;
+    submitting = true;
+    const btn = document.querySelector(".checkout-btn");
+    btn.disabled = true;
+    btn.textContent = "送出中，請稍候…";
     const res = await fetch(`${API_BASE}/order`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -746,6 +752,10 @@ async function checkout() {
     } else {
       alert("❌ 訂單建立失敗: " + error.message);
     }
+  } finally {
+    submitting = false;
+    btn.disabled = false;
+    btn.textContent = "🛍 送出訂單";
   }
 }
 
