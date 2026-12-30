@@ -699,14 +699,14 @@ async function checkout() {
   }
 
     if (submitting) return;
-    submitting = true;
-    const btn = document.querySelector(".checkout-btn");
-    btn.disabled = true;
-    btn.textContent = "送出中，請稍候…";
-    const res = await fetch(`${API_BASE}/order`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(orderData)
+      submitting = true;
+      const btn = document.querySelector(".checkout-btn");
+      btn.disabled = true;
+      btn.textContent = "送出中，請稍候…";
+      const res = await fetch(`${API_BASE}/order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(orderData)
     });
 
     // 检查 HTTP 状态码
@@ -773,7 +773,7 @@ function showOrderSummary(order) {
   // 🔹 判斷取貨方式與運費
   const deliveryMethod = order.delivery_method;
   const shippingFee =
-    deliveryMethod === "shipping" && productTotal < 2000 ? 120 : 0;
+    deliveryMethod === "shipping" && productTotal < 2000 ? 130 : 0;
 
   const finalTotal = productTotal + shippingFee;
 
