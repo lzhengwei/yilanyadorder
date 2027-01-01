@@ -268,7 +268,7 @@ function renderOrders(orders) {
 
   let html = "<table><tr><th>訂單時間</th><th>訂單編號</th><th>姓名</th><th>電話</th><th>LINE ID</th><th>取貨方式</th><th>取貨時間</th>";
   products.forEach(p => { html += `<th>${esc(p.name)}<br>庫存:${esc(p.stock)}</th>`; });
-  html += "<th>訂單合計</th></tr>";
+  html += "<th>訂單合計</th><th>操作</th></tr>";
 
   orders.forEach(o => {
     html += `<tr>
@@ -280,7 +280,8 @@ function renderOrders(orders) {
       <td>${esc(o.delivery_method)}</td>
       <td>${esc(o.pickup_time || "-")}</td>`;
     products.forEach(p => { html += `<td>${o.items[p.name] || 0}</td>`; });
-    html += `<td><strong>$${o.total}</strong></td></tr>`;
+    html += `<td><strong>$${o.total}</strong></td>
+      <td><button data-cancel="${esc(o.order_id)}" data-phone="${esc(o.buyer_phone)}">取消訂單</button></td></tr>`;
   });
   $("orders-table").innerHTML = html + "</table>";
 }
@@ -318,6 +319,32 @@ $("orders-table").addEventListener("click", e => {
 
   $("order-detail").innerHTML = html;
   $("order-dialog").showModal();
+});
+
+$("orders-table").addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-cancel]");
+  if (!btn) return;
+  const { cancel: orderId, phone } = btn.dataset;
+
+  if (!confirm(`確定要取消訂單 ${orderId} 並恢復庫存嗎？`)) return;
+
+  btn.disabled = true;   // 避免連點造成重複取消
+  try {
+    const res = await fetch(`${API_BASE}/api/order/revert/${encodeURIComponent(orderId)}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-token": sessionStorage.getItem(TOKEN_KEY) || ""
+      },
+      body: JSON.stringify({ phone })
+    });
+    if (res.status === 401) return showLogin("密碼已失效,請重新登入");
+    if (!res.ok) alert("❌ 取消失敗");
+    else alert(`訂單 ${orderId} 已取消並恢復庫存！`);
+  } catch (err) {
+    alert("❌ 系統錯誤，請確認訂單是否還在：" + err.message);
+  }
+  await loadAll();   // 訂單、宅配、庫存一起更新
 });
 
 /* ---------- 啟動:有登入紀錄就直接進入,否則顯示登入畫面 ---------- */
