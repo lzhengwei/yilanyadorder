@@ -40,6 +40,9 @@
   dialog::backdrop { background:#0006; }
   dialog table { margin-bottom:12px; }
   dialog td { white-space:normal; }
+
+  .filters { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:8px; }
+  .filters select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:8px; }
 </style>
 </head>
 <body>
@@ -68,7 +71,21 @@
 
     <h2>🧾 訂單列表</h2>
     <div class="scroll" id="orders-table">Loading...</div>
-
+  
+    <div class="filters">
+      <label>取貨方式
+        <select id="filter-method">
+          <option value="">全部</option>
+          <option value="pickup">自取</option>
+          <option value="shipping">宅配</option>
+        </select>
+      </label>
+      <label>取貨時間
+        <select id="filter-time"><option value="">全部時間</option></select>
+      </label>
+      <span id="filter-count"></span>
+    </div>
+  
     <h2>🚚 宅配訂單資訊</h2>
     <div class="scroll" id="shipping-orders-table">Loading...</div>
 
@@ -203,7 +220,9 @@ async function loadOrders() {
   orderMap = map;
   const orders = Object.values(map);
   renderOrders(orders);
-  renderShippingOrders(orders);
+  allOrders = orders;
+  updateTimeOptions();
+  applyFilter();
 }
 
 async function loadMessages() {
@@ -346,6 +365,42 @@ $("orders-table").addEventListener("click", async e => {
   }
   await loadAll();   // 訂單、宅配、庫存一起更新
 });
+
+let allOrders = [];
+
+function updateTimeOptions() {
+  const select = $("filter-time");
+  const old = select.value;
+  const times = [...new Set(allOrders
+    .filter(o => o.delivery_method === "pickup" && o.pickup_time)
+    .map(o => o.pickup_time))].sort();
+
+  select.innerHTML = '<option value="">全部時間</option>' +
+    times.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  select.value = times.includes(old) ? old : "";   // 重新整理後保留原本的選擇
+}
+
+function applyFilter() {
+  const method = $("filter-method").value;
+  const timeSelect = $("filter-time");
+  timeSelect.disabled = method === "shipping";     // 宅配沒有取貨時間
+  if (timeSelect.disabled) timeSelect.value = "";
+  const time = timeSelect.value;
+
+  const list = allOrders.filter(o =>
+    (!method || o.delivery_method === method) &&
+    (!time || o.pickup_time === time));
+
+  $("filter-count").textContent = `顯示 ${list.length} / ${allOrders.length} 筆`;
+  if (list.length === 0 && allOrders.length > 0) {
+    $("orders-table").textContent = "沒有符合條件的訂單";
+    return;
+  }
+  renderOrders(list);
+}
+
+$("filter-method").addEventListener("change", applyFilter);
+$("filter-time").addEventListener("change", applyFilter);
 
 /* ---------- 啟動:有登入紀錄就直接進入,否則顯示登入畫面 ---------- */
 if (sessionStorage.getItem(TOKEN_KEY)) showApp(); else $("pw").focus();
